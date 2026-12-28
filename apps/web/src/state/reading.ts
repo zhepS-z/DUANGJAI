@@ -16,12 +16,14 @@ interface ReadingState {
   cards: DrawnCard[];
   other: PersonDraft;
   relationshipType: RelationshipType;
+  /** Set once the current cards are saved, so a refresh cannot save them twice. */
+  savedId: string | null;
   set(values: Partial<Omit<ReadingState, 'set'>>): void;
 }
 
 /** The reading in progress. Session storage survives a refresh and is gone when the tab closes. */
 export const useReading = create<ReadingState>()(
-  persist((set) => ({ mode: 'pick', topic: 'general', cards: [], other: emptyPerson, relationshipType: 'crush', set }), {
+  persist((set) => ({ mode: 'pick', topic: 'general', cards: [], other: emptyPerson, relationshipType: 'crush', savedId: null, set }), {
     name: 'duangjai-reading',
     storage: createJSONStorage(() => sessionStorage),
     partialize: ({ set: _, ...rest }) => rest,

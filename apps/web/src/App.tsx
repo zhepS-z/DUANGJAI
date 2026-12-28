@@ -1,18 +1,23 @@
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
 import { ClickSparks } from './components/ClickSparks.tsx';
 import { Layout } from './components/Layout.tsx';
 import { Loading } from './components/Loading.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
+import { useProfile } from './state/profile.ts';
 
 const DeckPage = lazy(() => import('./pages/DeckPage.tsx').then((m) => ({ default: m.DeckPage })));
 
 const TablePage = lazy(() => import('./pages/TablePage.tsx').then((m) => ({ default: m.TablePage })));
+const ReadingPage = lazy(() => import('./pages/ReadingPage.tsx').then((m) => ({ default: m.ReadingPage })));
+const LovePage = lazy(() => import('./pages/LovePage.tsx').then((m) => ({ default: m.LovePage })));
+const ResultPage = lazy(() => import('./pages/ResultPage.tsx').then((m) => ({ default: m.ResultPage })));
 
 export function App() {
   const location = useLocation();
+  useEffect(() => { void useProfile.getState().load(); }, []);
   return (
     <MotionConfig reducedMotion="user">
       <ClickSparks />
@@ -30,6 +35,9 @@ export function App() {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/deck" element={<DeckPage />} />
                 <Route path="/reading/table" element={<TablePage />} />
+                <Route path="/reading" element={<ReadingPage />} />
+                <Route path="/reading/love" element={<LovePage />} />
+                <Route path="/result" element={<ResultPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>

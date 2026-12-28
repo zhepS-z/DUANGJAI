@@ -35,7 +35,7 @@ export function TablePage() {
 
   const finishIfReady = useCallback(() => {
     if (!revealed.current.every(Boolean)) return;
-    set({ cards: picked.current.map((i) => deckRef.current[i!]!) });
+    set({ savedId: null, cards: picked.current.map((i) => deckRef.current[i!]!) });
     setPhase('done');
     void scene.current?.focusSpread();
   }, [set]);

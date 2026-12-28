@@ -28,7 +28,7 @@ export interface SceneEvents {
 }
 export interface SceneOptions { faces: readonly CardFace[]; back: string; mode: SceneMode; slotLabels: readonly string[]; events: SceneEvents }
 
-const SLOT_IDLE = 0.72;
+const SLOT_IDLE = 0.9;
 const detectQuality = (): Quality => ((navigator.hardwareConcurrency ?? 8) <= 4 || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 3 ? 'low' : 'high');
 
 function disposeTree(root: Object3D) {
@@ -518,7 +518,8 @@ export class TarotScene {
     await this.move(card, { position: this.camera.position.clone().add(offset), base: this.camera.quaternion.clone(), flip: FACE_UP, scale: 1 }, 0.8, { lift: 0.2 });
     const map = await texture;
     if (this.disposed || this.focusedCard !== card) return void map?.dispose();
-    if (map) card.showTexture(this.geometry, map);
+    // Held up to the camera, away from the table light, the card needs more light of its own
+    if (map) card.showTexture(this.geometry, map, 0.62);
     card.apply();
     this.options.events.sound('reveal');
   }

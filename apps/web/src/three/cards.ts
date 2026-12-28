@@ -90,9 +90,9 @@ export class CardObject {
     this.face.material = material;
   }
 
-  showTexture(geometry: CardGeometry, texture: Texture) {
+  showTexture(geometry: CardGeometry, texture: Texture, glow = 0.12) {
     this.clearFace();
-    this.ownMaterial = new MeshStandardMaterial({ map: texture, roughness: 0.52, metalness: 0.08, emissive: '#ffffff', emissiveMap: texture, emissiveIntensity: 0.12 });
+    this.ownMaterial = new MeshStandardMaterial({ map: texture, roughness: 0.52, metalness: 0.08, emissive: '#ffffff', emissiveMap: texture, emissiveIntensity: glow });
     this.face.geometry = geometry.face;
     this.face.material = this.ownMaterial;
   }

@@ -17,7 +17,7 @@
 .deck--flat { height: auto; overflow: visible; }
 .deck__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 16px; padding-bottom: 110px; }
 .deck--flat .hud--bottom { position: fixed; }
-.deck__panel { position: absolute; z-index: 6; top: 84px; right: var(--gutter); width: min(400px, 40vw); max-height: calc(100dvh - 180px); overflow: auto; padding: 24px; background: #120e22f2; border: 1px solid var(--line); border-radius: 6px; }
+.deck__panel { position: absolute; z-index: 6; top: 84px; right: var(--gutter); width: min(400px, 40vw); max-height: calc(100dvh - 180px); overflow: auto; padding: 24px; background: #120e22; border: 1px solid var(--line); border-radius: 6px; }
 .deck--flat .deck__panel { position: fixed; }
 .deck__panel > * + * { margin-top: 12px; }
 .deck__close { float: right; margin: 0 0 0 12px; }
