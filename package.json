@@ -1,0 +1,28 @@
+{
+  "name": "duangjai",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c yellow,magenta \"npm run dev -w @duangjai/server\" \"npm run dev -w @duangjai/web\"",
+    "artwork": "node packages/artwork/src/generate.ts",
+    "build": "npm run typecheck && npm run build -w @duangjai/web",
+    "start": "npm start -w @duangjai/server",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
