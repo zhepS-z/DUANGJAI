@@ -1,0 +1,32 @@
+.table3d { position: absolute; inset: 0; overflow: hidden; outline-offset: -4px; }
+.table3d canvas { display: block; }
+.table3d__loading { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: #0a0815; }
+.table3d__tip { position: absolute; z-index: 3; transform: translate(-50%, calc(-100% - 6px)); padding: 5px 14px; background: #0f0c1ceb; border: 1px solid var(--gold); border-radius: 4px; color: var(--ivory); font: 400 .98rem/1.6 var(--display); white-space: nowrap; pointer-events: none; animation: tip .18s var(--ease); }
+@keyframes tip { from { opacity: 0; translate: 0 6px; } }
+
+.deck, .reading { position: relative; height: 100dvh; min-height: 520px; overflow: hidden; }
+.hud { position: absolute; z-index: 5; left: 0; right: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 0 16px; pointer-events: none; }
+.hud > * { pointer-events: auto; }
+.hud--bottom { bottom: max(18px, env(safe-area-inset-bottom)); }
+.hud .btn, .hud select, .sound { background-color: #0f0c1ce0; }
+.hud .btn--gold { background-color: var(--gold); }
+.hud select, .field select, .field input { min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 4px; }
+.sound { display: flex; align-items: center; gap: 10px; padding-right: 12px; border-radius: 4px; }
+.sound input { width: 92px; accent-color: var(--gold); }
+
+.deck--flat { height: auto; overflow: visible; }
+.deck__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 16px; padding-bottom: 110px; }
+.deck--flat .hud--bottom { position: fixed; }
+.deck__panel { position: absolute; z-index: 6; top: 84px; right: var(--gutter); width: min(400px, 40vw); max-height: calc(100dvh - 180px); overflow: auto; padding: 24px; background: #120e22f2; border: 1px solid var(--line); border-radius: 6px; }
+.deck--flat .deck__panel { position: fixed; }
+.deck__panel > * + * { margin-top: 12px; }
+.deck__close { float: right; margin: 0 0 0 12px; }
+.muted { color: var(--muted); }
+dl { margin: 0; }
+dt { margin-top: 14px; color: var(--gold-bright); font-family: var(--display); }
+dd { margin: 0; }
+
+@media (max-width: 760px) {
+  .deck__panel { top: auto; right: 0; left: 0; bottom: 0; width: 100%; max-height: 46dvh; border-radius: 10px 10px 0 0; border-inline: 0; }
+  .sound input { width: 64px; }
+}

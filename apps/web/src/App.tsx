@@ -1,11 +1,13 @@
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { Suspense } from 'react';
+import { lazy, Suspense } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
 import { ClickSparks } from './components/ClickSparks.tsx';
 import { Layout } from './components/Layout.tsx';
 import { Loading } from './components/Loading.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
+
+const DeckPage = lazy(() => import('./pages/DeckPage.tsx').then((m) => ({ default: m.DeckPage })));
 
 export function App() {
   const location = useLocation();
@@ -24,6 +26,7 @@ export function App() {
             <Suspense fallback={<Loading />}>
               <Routes location={location}>
                 <Route path="/" element={<HomePage />} />
+                <Route path="/deck" element={<DeckPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>

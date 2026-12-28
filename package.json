@@ -14,7 +14,7 @@
     "artwork": "node packages/artwork/src/generate.ts",
     "build": "npm run typecheck && npm run build -w @duangjai/web",
     "start": "npm start -w @duangjai/server",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "concurrently -g \"tsc -p tsconfig.json\" \"tsc -p tsconfig.node.json\"",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },
