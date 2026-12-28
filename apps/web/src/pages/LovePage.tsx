@@ -38,7 +38,7 @@ export function LovePage() {
         <fieldset><legend>คุณ</legend><PersonFields value={self} onChange={setSelf} requireDate /></fieldset>
         <fieldset><legend>อีกฝ่าย</legend><PersonFields value={other} onChange={(v) => set({ other: v })} nameLabel="ชื่อหรือชื่อเล่น" /></fieldset>
       </div>
-      <p className="muted">วันและเวลาเกิดของอีกฝ่ายไม่ถูกบันทึกลงฐานข้อมูล ถ้าคุณบันทึกคำอ่าน จะมีแค่ราศีและไพ่ประจำวันเกิดที่คำนวณได้</p>
+      <p className="muted">วันและเวลาเกิดของอีกฝ่ายจะไม่ถูกเก็บไว้กับคำอ่าน ถ้าคุณบันทึกคำอ่าน จะมีแค่ราศีและไพ่ประจำวันเกิดที่คำนวณได้</p>
       {error && <p className="notice notice--error" role="alert">{error}</p>}
       <button type="submit" className="btn btn--gold" disabled={busy}>ไปที่โต๊ะไพ่</button>
     </form>

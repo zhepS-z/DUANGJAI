@@ -1,10 +1,11 @@
+import { asset } from '../services/hosting.ts';
 import { getAllCards, CARD_BACK, type TarotCard } from '@duangjai/core';
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { sounds } from '../audio/SoundEngine.ts';
 import { TarotScene, type HoverInfo, type SceneEvents, type SceneMode } from '../three/TarotScene.ts';
 import { Loading } from './Loading.tsx';
 
-export const faces = getAllCards().map((c) => ({ id: c.id, label: c.name, front: c.artwork.front }));
+export const faces = getAllCards().map((c) => ({ id: c.id, label: c.name, front: asset(c.artwork.front) }));
 export const cardByFace = (index: number): TarotCard => getAllCards()[index]!;
 
 interface Props {
@@ -35,7 +36,7 @@ export function TarotTable({ ref, mode, slotLabels = noSlots, label, ...callback
     let instance: TarotScene;
     try {
       instance = new TarotScene(host.current!, {
-        faces, back: CARD_BACK, mode, slotLabels,
+        faces, back: asset(CARD_BACK), mode, slotLabels,
         events: {
           ready: () => { setReady(true); latest.current.onReady?.(instance); },
           hover: setHover,

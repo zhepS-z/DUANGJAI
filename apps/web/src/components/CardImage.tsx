@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
+import { asset } from '../services/hosting.ts';
 
 interface Props {
   src: string;
@@ -22,10 +23,10 @@ export function CardImage({ src, title, reversed = false, faceUp = true, onClick
       transition={{ type: 'spring', stiffness: 90, damping: 16 }}
     >
       <span className="card2d__face">
-        <img src={src} alt="" loading="lazy" draggable={false} />
+        <img src={asset(src)} alt="" loading="lazy" draggable={false} />
         <span className="card2d__title">{title}</span>
       </span>
-      <span className="card2d__face card2d__face--back"><img src="/cards/back.svg" alt="" draggable={false} /></span>
+      <span className="card2d__face card2d__face--back"><img src={asset('/cards/back.svg')} alt="" draggable={false} /></span>
     </motion.span>
   );
   const label = faceUp ? `${title}${reversed ? ' กลับหัว' : ''}` : 'ไพ่คว่ำ กดเพื่อเปิด';

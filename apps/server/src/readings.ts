@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { getMbti } from '@duangjai/core';
+import { redact } from '@duangjai/core';
 import type { Reading, ReadingInput } from '@duangjai/core';
 import type { Database } from './db.ts';
 
@@ -10,17 +10,6 @@ interface Row extends Record<string, unknown> { id: string; reading_mode: Mode; 
 const PAGE = 20;
 const columns = `id, reading_mode, to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS created_at, share_token, interpretation`;
 const toStored = (r: Row): StoredReading => ({ id: r.id, mode: r.reading_mode, createdAt: r.created_at, shareToken: r.share_token, reading: r.interpretation });
-
-/** What a stranger with the link may see: no names, birth details, MBTI or relationship profile. */
-export function redact({ relationship: _r, birth: _b, mbti, ...reading }: Reading): Reading {
-  const step = mbti && getMbti(mbti).facets.step;
-  return {
-    ...reading,
-    cards: reading.cards.map(({ birthContext: _, mbtiPerspective: _m, ...card }) => card),
-    strengths: reading.strengths.filter((s) => !mbti || !s.startsWith(`${mbti}: `)),
-    guidance: reading.guidance.filter((s) => s !== step),
-  };
-}
 
 export const readingStore = (db: Database) => ({
   save: (userId: string, mode: Mode, input: ReadingInput, reading: Reading): Promise<string> =>

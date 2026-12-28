@@ -1,6 +1,7 @@
 import { analyseRelationship, composeReading, exploreScenario, isMbtiType, type DrawnCard, type Person, type Reading, type ReadingInput, type RelationshipAnalysis, type RelationshipKind, type ScenarioId, type Topic, type WhatIfResult } from '@duangjai/core';
 import type { PersonDraft, ReadingMode } from '../state/reading.ts';
 import { api, ApiError } from './api.ts';
+import { asset } from './hosting.ts';
 
 export interface StoredReading { id: string; mode: ReadingMode; createdAt: string; shareToken: string | null; reading: Reading }
 export interface HistoryItem { id: string; mode: ReadingMode; createdAt: string; shareToken: string | null; topic: Topic; summary: string; cards: DrawnCard[] }
@@ -37,7 +38,7 @@ export const getShared = (token: string) => api<{ createdAt: string; reading: Re
 /** Opens the share sheet where there is one, otherwise copies the link. */
 export async function shareReading(id: string): Promise<'shared' | 'copied' | 'cancelled'> {
   const { token } = await api<{ token: string }>('POST', `/readings/${id}/share`);
-  const url = `${location.origin}/share/${token}`;
+  const url = `${location.origin}${asset(`share/${token}`)}`;
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
     try { await navigator.share({ title: 'คำอ่านไพ่จาก DUANGJAI', url }); return 'shared'; } catch (e) { if ((e as Error).name === 'AbortError') return 'cancelled'; }
   }

@@ -6,6 +6,6 @@
     "allowImportingTsExtensions": true, "verbatimModuleSyntax": true,
     "noEmit": true, "skipLibCheck": true, "resolveJsonModule": true
   },
-  "include": ["packages", "apps", "e2e", "*.ts"],
-  "exclude": ["node_modules", "**/dist"]
+  "include": ["packages", "apps", "e2e", "e2e-pages", "*.ts"],
+  "exclude": ["node_modules", "**/dist", "**/dist-pages"]
 }

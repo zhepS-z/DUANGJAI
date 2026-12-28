@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { CardImage } from '../components/CardImage.tsx';
 import { Loading } from '../components/Loading.tsx';
 import { ReadingView } from '../components/ReadingView.tsx';
+import { BROWSER_ONLY } from '../services/hosting.ts';
 import { errorText } from '../services/api.ts';
 import { deleteReading, getReading, getShared, listReadings, shareReading, stopSharing, type HistoryItem, type StoredReading } from '../services/readings.ts';
 import type { Reading } from '@duangjai/core';
@@ -62,7 +63,7 @@ export function SavedReadingPage() {
         actions={
           <div className="result__actions">
             <button type="button" className="btn" onClick={() => attempt(shareReading(stored.id).then((r) => { setStored({ ...stored, shareToken: 'on' }); return r === 'copied' ? 'คัดลอกลิงก์แล้ว' : ''; }))}>แชร์ลิงก์</button>
-            {stored.shareToken && <button type="button" className="btn" onClick={() => attempt(stopSharing(stored.id).then(() => { setStored({ ...stored, shareToken: null }); return 'ปิดลิงก์แล้ว คนที่มีลิงก์เดิมจะเปิดไม่ได้'; }))}>เลิกแชร์</button>}
+            {stored.shareToken && !BROWSER_ONLY && <button type="button" className="btn" onClick={() => attempt(stopSharing(stored.id).then(() => { setStored({ ...stored, shareToken: null }); return 'ปิดลิงก์แล้ว คนที่มีลิงก์เดิมจะเปิดไม่ได้'; }))}>เลิกแชร์</button>}
             <AnimatePresence mode="wait">
               {confirming ? (
                 <motion.span key="yes" className="row" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>

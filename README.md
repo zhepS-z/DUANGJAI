@@ -39,12 +39,23 @@ npm start
 Session cookies are `Secure` in production, so serve the site over HTTPS. Behind a reverse proxy,
 set `HOST` as needed and `TRUST_PROXY=true`.
 
+## GitHub Pages
+
+Every push to `main` tests the project and publishes a browser-only version to
+https://zheps-z.github.io/DUANGJAI/ through `.github/workflows/pages.yml`. It has no server:
+
+- Profile and history stay in the visitor's browser, in local storage.
+- A share link contains the topic and the five cards. It cannot be revoked.
+
+Build it locally with `npm run build:pages`.
+
 ## Tests
 
 | Command | Covers |
 | --- | --- |
 | `npm test` | Tarot data, draw, engine, arc layout, API |
 | `npm run test:e2e` | Browser journeys and the 3D table. Uses installed Edge or Chrome |
+| `npm run test:pages` | The GitHub Pages build. Run `build:pages` first |
 | `npm run typecheck` | Types |
 
 ## More

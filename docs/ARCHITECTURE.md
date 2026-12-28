@@ -73,6 +73,10 @@ traditional card meaning and never replace it.
 14. **AI is an interface only.** `core/ai/provider.ts` defines `InterpretationProvider`, with a
     timeout and a fallback to the rule-based reading. No vendor is wired in, so no key is needed.
     Pass a provider to `buildApp` to add one; keys stay on the server.
+15. **A browser-only build for GitHub Pages.** `vite build --mode pages` replaces the HTTP client
+    with `browserApi.ts`, which answers the same routes from `core` and local storage. Pages and
+    components do not know the difference. The cost is that data is per browser, unprotected from
+    other scripts on the same `github.io` origin, and share links cannot be revoked.
 
 ## Technical risks
 

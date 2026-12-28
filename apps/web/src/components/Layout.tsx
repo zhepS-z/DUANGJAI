@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
+import { asset } from '../services/hosting.ts';
 
 const links = [
   ['/reading', 'เปิดไพ่'],
@@ -24,7 +25,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <a className="skip" href="#main">ข้ามไปยังเนื้อหา</a>
       <header className="nav">
         <Link className="brand" to="/" aria-label="DUANGJAI หน้าแรก">
-          <img src="/favicon.svg" alt="" width="30" height="30" />
+          <img src={asset('/favicon.svg')} alt="" width="30" height="30" />
           <span>DUANGJAI</span>
         </Link>
         <button className="nav__toggle" type="button" aria-expanded={open} aria-controls="nav-links" onClick={() => setOpen(!open)}>
