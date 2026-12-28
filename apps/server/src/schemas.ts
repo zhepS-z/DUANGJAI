@@ -24,6 +24,7 @@ export const readingBody = z.object({
 });
 export const saveBody = readingBody.extend({ mode: z.enum(['pick', 'auto', 'love']) }).refine((r) => (r.mode === 'love') === !!r.relationship, 'mode-mismatch');
 export const whatIfBody = z.object({ scenario: z.enum(scenarioIds), a: person, b: person, card });
+export const relationshipBody = z.object({ kind: z.enum(['crush', 'interest', 'partner', 'ex']), a: person, b: person });
 export const idParam = z.object({ id: z.uuid() });
 export const tokenParam = z.object({ token: z.string().regex(/^[\w-]{20,40}$/) });
 export const pageQuery = z.object({ before: z.uuid().optional() });

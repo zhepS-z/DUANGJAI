@@ -12,3 +12,4 @@ export * from './reading/compose.ts';
 export * from './relationship/analysis.ts';
 export * from './relationship/whatIf.ts';
 export * from './ai/provider.ts';
+export * from './mbti/lens.ts';

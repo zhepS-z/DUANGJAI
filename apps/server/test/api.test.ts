@@ -88,7 +88,7 @@ describe('readings', () => {
     expect((await call('POST', `/api/readings/${id}/share`)).body.token).toBe(token);
     const shared = await visitor()('GET', `/api/shared/${token}`);
     expect(shared.body.reading.narrative.length).toBeGreaterThan(2);
-    expect(JSON.stringify(shared.body)).not.toMatch(/เมฆลับ|ราศี|1998|birthCard/);
+    expect(JSON.stringify(shared.body)).not.toMatch(/เมฆลับ|ราศี|1998|birthCard|mbti|[IE][NS][FT][JP]/);
     await call('DELETE', `/api/readings/${id}/share`);
     expect((await visitor()('GET', `/api/shared/${token}`)).status).toBe(404);
   });
@@ -115,4 +115,14 @@ it('hides internal errors', async () => {
   expect(res.statusCode).toBe(500);
   expect(res.body).toBe('{"error":"server-error"}');
   await broken.close();
+});
+
+it('the rate limit covers the API but not static files', async () => {
+  const limited = await buildApp({ db, requestsPerMinute: 3 });
+  limited.get('/cards/back.svg', async () => 'ok');
+  const hit = async (url: string) => (await limited.inject(url)).statusCode;
+  for (let i = 0; i < 10; i++) expect(await hit('/cards/back.svg')).toBe(200);
+  for (let i = 0; i < 3; i++) expect(await hit('/api/health')).toBe(200);
+  expect(await hit('/api/health')).toBe(429);
+  await limited.close();
 });

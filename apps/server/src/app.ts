@@ -1,22 +1,29 @@
 import cookie from '@fastify/cookie';
 import rateLimit from '@fastify/rate-limit';
-import { composeReading, enhanceReading, exploreScenario, type InterpretationProvider, type ReadingInput } from '@duangjai/core';
+import { analyseRelationship, composeReading, enhanceReading, exploreScenario, type InterpretationProvider, type ReadingInput } from '@duangjai/core';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { ZodError } from 'zod';
 import type { Database } from './db.ts';
 import { readingStore } from './readings.ts';
-import { idParam, pageQuery, profileBody, readingBody, saveBody, tokenParam, whatIfBody } from './schemas.ts';
+import { idParam, pageQuery, profileBody, readingBody, relationshipBody, saveBody, tokenParam, whatIfBody } from './schemas.ts';
 import { sessions } from './session.ts';
 
-export interface AppOptions { db: Database; secureCookies?: boolean; provider?: InterpretationProvider | null; logger?: boolean; requestsPerMinute?: number }
+export interface AppOptions { db: Database; secureCookies?: boolean; provider?: InterpretationProvider | null; logger?: boolean; trustProxy?: boolean; requestsPerMinute?: number }
 
 /** Zod leaves optional keys as undefined; the engine treats them as absent either way. */
 const asInput = (value: unknown) => value as ReadingInput;
 
-export async function buildApp({ db, secureCookies = false, provider = null, logger = false, requestsPerMinute = 120 }: AppOptions): Promise<FastifyInstance> {
-  const app = Fastify({ logger, bodyLimit: 32 * 1024 });
+export async function buildApp({ db, secureCookies = false, provider = null, logger = false, trustProxy = false, requestsPerMinute = 120 }: AppOptions): Promise<FastifyInstance> {
+  const app = Fastify({ logger, trustProxy, bodyLimit: 32 * 1024 });
   await app.register(cookie);
-  await app.register(rateLimit, { max: requestsPerMinute, timeWindow: '1 minute' });
+  await app.register(rateLimit, {
+    max: requestsPerMinute, timeWindow: '1 minute',
+    // One visit to the deck loads 78 images, which must not use up the API allowance
+    allowList: (request) => !request.url.startsWith('/api/'),
+  });
+  app.addHook('onSend', async (_request, reply) => {
+    reply.headers({ 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'same-origin' });
+  });
   const session = sessions(db, secureCookies);
   const readings = readingStore(db);
 
@@ -52,6 +59,10 @@ export async function buildApp({ db, secureCookies = false, provider = null, log
   });
 
   app.post('/api/interpretations', async (request) => enhanceReading(composeReading(asInput(readingBody.parse(request.body))), provider));
+  app.post('/api/relationships/analysis', async (request) => {
+    const { kind, a, b } = relationshipBody.parse(request.body);
+    return analyseRelationship(asInput({ person: a }).person!, asInput({ person: b }).person!, kind);
+  });
   app.post('/api/what-if', async (request) => {
     const { scenario, a, b, card } = whatIfBody.parse(request.body);
     return exploreScenario(scenario, asInput({ person: a }).person!, asInput({ person: b }).person!, card);
