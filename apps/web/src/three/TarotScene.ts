@@ -28,6 +28,7 @@ export interface SceneEvents {
 }
 export interface SceneOptions { faces: readonly CardFace[]; back: string; mode: SceneMode; slotLabels: readonly string[]; events: SceneEvents }
 
+const SLOT_IDLE = 0.72;
 const detectQuality = (): Quality => ((navigator.hardwareConcurrency ?? 8) <= 4 || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 3 ? 'low' : 'high');
 
 function disposeTree(root: Object3D) {
@@ -242,7 +243,7 @@ export class TarotScene {
     const s = this.layout.slotScale;
     this.options.slotLabels.forEach((label, i) => {
       const { x, z, yaw } = this.layout.slots[i]!;
-      const mesh = new Mesh(new PlaneGeometry(CARD.width * s * 1.08, CARD.width * s * 1.08 * (640 / 300)), new MeshBasicMaterial({ map: slotTexture(label, i + 1), transparent: true, opacity: 0.5, depthWrite: false }));
+      const mesh = new Mesh(new PlaneGeometry(CARD.width * s * 1.08, CARD.width * s * 1.08 * (640 / 300)), new MeshBasicMaterial({ map: slotTexture(label, i + 1), transparent: true, opacity: SLOT_IDLE, depthWrite: false }));
       mesh.rotation.set(-Math.PI / 2, 0, yaw);
       // The frame fills the top 520 of 640 px, so shift the plane until frame and card share a centre
       mesh.position.set(x, 0.012, z + CARD.width * s * 1.08 * (60 / 300));
@@ -324,7 +325,7 @@ export class TarotScene {
     this.locked = true;
     this.setHover(null);
     this.ghosts.clear();
-    this.slots.forEach((s) => { s.card = null; (s.mesh.material as MeshBasicMaterial).opacity = 0.5; });
+    this.slots.forEach((s) => { s.card = null; (s.mesh.material as MeshBasicMaterial).opacity = SLOT_IDLE; });
     // Turn revealed cards face down before their identity changes
     await Promise.all(this.cards.filter((c) => c.slot !== null).map((c) => this.move(c, { ...clonePose(c.pose), flip: FACE_DOWN }, 0.4, { lift: 0.5 })));
     if (this.disposed) return;
@@ -434,7 +435,7 @@ export class TarotScene {
     const point = this.ray(x, y).intersectPlane(new Plane(new Vector3(0, 1, 0), -0.9), new Vector3());
     if (point) this.dragging.target.copy(point.clamp(new Vector3(-7, 0.9, -7), new Vector3(7, 0.9, 7)));
     const target = this.dropSlot(x, y);
-    this.slots.forEach((s, i) => { if (!s.card) (s.mesh.material as MeshBasicMaterial).opacity = i === target ? 1 : 0.5; });
+    this.slots.forEach((s, i) => { if (!s.card) (s.mesh.material as MeshBasicMaterial).opacity = i === target ? 1 : SLOT_IDLE; });
   }
 
   private dropSlot(x: number, y: number): number | null {
@@ -455,7 +456,7 @@ export class TarotScene {
     this.renderer.domElement.style.cursor = '';
     if (!card) return;
     const slot = cancelled ? null : this.dropSlot(x, y);
-    this.slots.forEach((s) => { if (!s.card) (s.mesh.material as MeshBasicMaterial).opacity = 0.5; });
+    this.slots.forEach((s) => { if (!s.card) (s.mesh.material as MeshBasicMaterial).opacity = SLOT_IDLE; });
     if (slot !== null) return void this.place(card.index, slot);
     this.options.events.sound('slide');
     void this.move(card, card.home, 0.5, { lift: 0.3 });
@@ -537,8 +538,10 @@ export class TarotScene {
   get stats() { return { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, textures: this.renderer.info.memory.textures, geometries: this.renderer.info.memory.geometries, dpr: this.dpr, quality: this.quality }; }
 
   /** Screen position of a card, for tests. */
-  screenPosition(index: number) {
-    const p = this.cards[index]!.body.position.clone().project(this.camera);
+  screenPosition(index: number) { return this.toScreen(this.cards[index]!.body.position); }
+  slotScreenPosition(slot: number) { return this.toScreen(this.slotPose(slot, 0).position); }
+  private toScreen(point: Vector3) {
+    const p = point.clone().project(this.camera);
     const box = this.renderer.domElement.getBoundingClientRect();
     return { x: box.left + ((p.x + 1) / 2) * box.width, y: box.top + ((1 - p.y) / 2) * box.height };
   }

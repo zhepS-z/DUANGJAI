@@ -9,6 +9,8 @@ import { NotFoundPage } from './pages/NotFoundPage.tsx';
 
 const DeckPage = lazy(() => import('./pages/DeckPage.tsx').then((m) => ({ default: m.DeckPage })));
 
+const TablePage = lazy(() => import('./pages/TablePage.tsx').then((m) => ({ default: m.TablePage })));
+
 export function App() {
   const location = useLocation();
   return (
@@ -27,6 +29,7 @@ export function App() {
               <Routes location={location}>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/deck" element={<DeckPage />} />
+                <Route path="/reading/table" element={<TablePage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>

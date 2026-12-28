@@ -38,7 +38,7 @@ function clothTexture() {
   }
   // Twelve-point star drawn as three squares
   ctx.lineWidth = 1.4;
-  ctx.globalAlpha = 0.5;
+  ctx.globalAlpha = 0.22;
   for (let k = 0; k < 3; k++) {
     ctx.beginPath();
     for (let i = 0; i <= 4; i++) { const a = (k * Math.PI) / 6 + (i * Math.PI) / 2; ctx.lineTo(Math.cos(a) * c * 0.5, Math.sin(a) * c * 0.5); }

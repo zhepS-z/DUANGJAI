@@ -37,8 +37,8 @@ export const wideLayout: TableLayout = {
   slotScale: 1.12,
   slots: [-2, -1, 0, 1, 2].map((i) => ({ x: i * 1.2, z: 1.75 - Math.abs(i) ** 1.7 * 0.09, yaw: -i * 0.045 })),
   deck: { x: 0, z: -1.15 },
-  camera: { position: [0, 7.6, 9.4], target: [0, 0.35, -1], fov: 40 },
-  focus: { position: [0, 6.6, 5.6], target: [0, 0, 1.35] },
+  camera: { position: [0, 7.6, 9.4], target: [0, 0.8, -1], fov: 40 },
+  focus: { position: [0, 5.5, 4.5], target: [0, 0, 1.5] },
   candles: [[-5.2, 2.7], [5.2, 2.7], [-5.75, 1.75], [5.75, 1.75]],
 };
 
@@ -48,7 +48,7 @@ export const tallLayout: TableLayout = {
   slots: [{ x: -0.98, z: 1.95, yaw: 0.03 }, { x: 0, z: 1.95, yaw: 0 }, { x: 0.98, z: 1.95, yaw: -0.03 }, { x: -0.52, z: 3.6, yaw: 0.02 }, { x: 0.52, z: 3.6, yaw: -0.02 }],
   deck: { x: 0, z: 0.35 },
   camera: { position: [0, 9, 12.4], target: [0, 1.1, 0.5], fov: 42 },
-  focus: { position: [0, 9.2, 6.4], target: [0, 0, 2.55] },
+  focus: { position: [0, 8.2, 6], target: [0, 0, 2.55] },
   candles: [[-2.5, 1.2], [2.5, 1.2]],
 };
 

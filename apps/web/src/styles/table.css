@@ -30,3 +30,29 @@ dd { margin: 0; }
   .deck__panel { top: auto; right: 0; left: 0; bottom: 0; width: 100%; max-height: 46dvh; border-radius: 10px 10px 0 0; border-inline: 0; }
   .sound input { width: 64px; }
 }
+
+.hud--top { top: 78px; }
+.hud--top > * { pointer-events: none; }
+.reading__message { padding: 6px 20px; background: #0f0c1cc9; border-radius: 4px; color: var(--ivory); font: 400 1.15rem/1.7 var(--display); text-align: center; }
+.reading__caption { position: absolute; z-index: 4; left: 50%; top: 126px; translate: -50% 0; display: flex; gap: 12px; align-items: baseline; padding: 4px 18px; background: #0f0c1ce6; border: 1px solid var(--line); border-radius: 4px; white-space: nowrap; pointer-events: none; }
+.reading__caption strong { color: var(--ivory); font: 400 1.15rem/1.6 var(--display); }
+.reading__caption span { color: var(--gold-bright); }
+.btn--icon { width: 44px; padding: 0; font-size: 1.3rem; }
+.reading--flat { height: auto; min-height: 100dvh; overflow: visible; padding: 150px var(--gutter) 130px; }
+.reading--flat .hud--bottom { position: fixed; }
+.flat { width: min(1000px, 100%); margin: 0 auto; }
+.flat__spread { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(8px, 2vw, 24px); margin: 24px 0; padding: 0; list-style: none; text-align: center; font-size: .9rem; }
+.flat__slot { display: grid; place-items: center; aspect-ratio: 300 / 520; border: 1px solid var(--line); border-radius: 6px; color: var(--gold); font: 300 2rem var(--display); }
+.flat__deck { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; }
+.flat__card { aspect-ratio: 300 / 520; padding: 0; background: url(/cards/back.svg) center / cover; border: 0; border-radius: 4px; transition: transform .25s var(--ease), opacity .25s; }
+.flat__card:hover { transform: translateY(-8px); }
+.flat__card:active { transform: scale(.9); }
+.flat__card:disabled { opacity: .12; transform: none; }
+
+@media (max-width: 760px) {
+  .hud--top { top: 74px; }
+  .hud--bottom { gap: 8px; padding: 0 8px; }
+  .hud--bottom .btn--small { padding: 6px 12px; font-size: .88rem; }
+  .reading__caption { top: 122px; }
+  .reading__caption strong { font-size: 1rem; }
+}
