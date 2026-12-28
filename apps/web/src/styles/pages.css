@@ -1,0 +1,41 @@
+.page { width: min(1120px, 100% - 2 * var(--gutter)); margin: 0 auto; padding: clamp(28px, 6vw, 72px) 0; }
+.page--narrow { width: min(680px, 100% - 2 * var(--gutter)); }
+.page > .lead { margin-top: 10px; }
+.page > .btn { margin-top: 28px; }
+
+/* Home */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: 24px; width: min(1240px, 100% - 2 * var(--gutter)); min-height: min(720px, 100dvh - 80px); margin: 0 auto; }
+.hero h1 { font-size: clamp(2.5rem, 5.6vw, 4.3rem); font-weight: 300; line-height: 1.32; }
+.hero .lead { margin: 20px 0 32px; max-width: 40ch; }
+.hero__fan { position: relative; height: clamp(330px, 44vw, 560px); }
+.hero__card { position: absolute; left: 50%; top: 12%; width: clamp(120px, 17vw, 215px); transform-origin: 50% 120%; }
+.band { width: min(1120px, 100% - 2 * var(--gutter)); margin: clamp(72px, 11vw, 136px) auto 0; }
+.modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 4vw, 52px); margin-top: 36px; }
+.mode { display: block; text-decoration: none; }
+.mode .card2d { transition: transform .5s var(--ease); }
+.mode:hover .card2d { transform: translateY(-10px) rotate(-1.5deg); }
+.mode:active .card2d { transform: scale(.96); }
+.mode__text { display: block; margin-top: 22px; color: var(--muted); }
+.mode__text strong { display: block; margin-bottom: 4px; color: var(--ivory); font: 400 1.35rem/1.5 var(--display); }
+.split { display: grid; grid-template-columns: minmax(180px, 300px) minmax(0, 1fr); align-items: center; gap: clamp(32px, 8vw, 110px); }
+.split > div > * + * { margin-top: 20px; }
+.split__card { transform: rotate(-4deg); }
+.split .quote { min-height: 7.6em; max-width: 54ch; }
+.paths { position: relative; padding-top: 40px; }
+.paths svg { width: 100%; fill: none; stroke: var(--gold); stroke-width: 1.5; }
+.paths svg circle { fill: var(--gold); }
+.paths__copy { max-width: 56ch; margin-top: -30px; }
+.paths__copy > * + * { margin-top: 16px; }
+
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; padding-top: 12px; min-height: 0; }
+  .hero__fan { height: 340px; }
+  .hero__card { width: 118px; top: 8%; }
+  .modes { grid-template-columns: 1fr; gap: 24px; }
+  .mode { display: grid; grid-template-columns: 104px 1fr; gap: 20px; align-items: center; }
+  .mode__text { margin-top: 0; }
+  .split { grid-template-columns: 1fr; }
+  .split__card { width: 170px; }
+  .split .quote { min-height: 10em; }
+  .paths__copy { margin-top: 8px; }
+}
