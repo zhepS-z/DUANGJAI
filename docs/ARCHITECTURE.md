@@ -65,10 +65,14 @@ traditional card meaning and never replace it.
 9. **Interpretation runs on the server.** Because `core` is isomorphic, the web app can run the
    same engine locally if the API is unreachable. Saving still needs the API.
 10. **Partner data is minimised.** Another person's birth date and time are used to compute a
-    reading and are never stored.
+    reading and are never stored. A saved relationship reading does contain the partner's name,
+    MBTI, zodiac sign and birth card, because they are part of its text. Shared links leave them out.
 11. **No compatibility score.** A percentage would imply a certainty the method does not have.
 12. **Original SVG artwork and synthesised audio.** No third-party licences to track.
 13. **Node runs TypeScript directly.** The server has no build step (Node 22.18+).
+14. **AI is an interface only.** `core/ai/provider.ts` defines `InterpretationProvider`, with a
+    timeout and a fallback to the rule-based reading. No vendor is wired in, so no key is needed.
+    Pass a provider to `buildApp` to add one; keys stay on the server.
 
 ## Technical risks
 
@@ -95,3 +99,22 @@ traditional card meaning and never replace it.
 | 7 | Relationship and What If? | M |
 | 8 | API, persistence, profile, history, sharing | L |
 | 9 | Tests, optimisation, documentation | M |
+
+All milestones are implemented.
+
+## API
+
+| Route | Purpose |
+| --- | --- |
+| `GET PUT DELETE /api/profile` | Own profile. DELETE erases everything stored for the visitor |
+| `POST /api/interpretations` | Composes a reading, stores nothing |
+| `POST /api/relationships/analysis`, `POST /api/what-if` | Two-person analysis and scenarios, store nothing |
+| `GET POST /api/readings`, `GET DELETE /api/readings/:id` | History |
+| `POST DELETE /api/readings/:id/share`, `GET /api/shared/:token` | Sharing without personal details |
+| `GET /api/health` | Health check |
+
+## Not verified
+
+- A real PostgreSQL server. Tests run on PGlite. Set `TEST_DATABASE_URL` to run them on a server.
+- Frame rate on low-end devices and real phones. Phone layouts were checked at emulated sizes.
+- Browsers other than Chromium, and screen readers.

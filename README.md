@@ -1,0 +1,53 @@
+# DUANGJAI ดวงใจ
+
+A Thai-language 3D tarot table that combines tarot, MBTI and birth symbolism. It is a tool for
+reflection. It does not predict the future or diagnose anyone.
+
+- 78-card deck with original artwork, laid out in an arc on a Three.js table
+- Three reading modes: pick your own cards, automatic draw, and a relationship reading
+- 16 MBTI profiles with tarot associations and a two-type comparison
+- "What If?" relationship scenarios
+- Saved history, private share links, and deletion of all stored data
+
+## Run it
+
+Needs Node 22.18 or newer. No database setup is required.
+
+```
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The API runs on port 8787 and stores data in `.data/`.
+
+To use a PostgreSQL server, copy `.env.example` to `.env` and set `DATABASE_URL`. Migrations run
+when the API starts.
+
+## Production
+
+```
+npm run build
+```
+
+Then start the server with `NODE_ENV=production` set. It serves the site and the API on one port
+(`PORT`, default 8787):
+
+```
+npm start
+```
+
+Session cookies are `Secure` in production, so serve the site over HTTPS. Behind a reverse proxy,
+set `HOST` as needed and `TRUST_PROXY=true`.
+
+## Tests
+
+| Command | Covers |
+| --- | --- |
+| `npm test` | Tarot data, draw, engine, arc layout, API |
+| `npm run test:e2e` | Browser journeys and the 3D table. Uses installed Edge or Chrome |
+| `npm run typecheck` | Types |
+
+## More
+
+- [Architecture and decisions](docs/ARCHITECTURE.md)
+- `npm run artwork` regenerates the card images from `packages/artwork`

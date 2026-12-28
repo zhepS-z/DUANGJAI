@@ -9,6 +9,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:5173',
     channel: process.env.PW_CHANNEL ?? (process.platform === 'win32' ? 'msedge' : 'chrome'),
+    actionTimeout: 10_000,
     viewport: { width: 1360, height: 820 },
     launchOptions: { args: ['--ignore-gpu-blocklist'] },
   },
