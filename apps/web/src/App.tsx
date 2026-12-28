@@ -14,6 +14,8 @@ const TablePage = lazy(() => import('./pages/TablePage.tsx').then((m) => ({ defa
 const ReadingPage = lazy(() => import('./pages/ReadingPage.tsx').then((m) => ({ default: m.ReadingPage })));
 const LovePage = lazy(() => import('./pages/LovePage.tsx').then((m) => ({ default: m.LovePage })));
 const ResultPage = lazy(() => import('./pages/ResultPage.tsx').then((m) => ({ default: m.ResultPage })));
+const MbtiPage = lazy(() => import('./pages/MbtiPages.tsx').then((m) => ({ default: m.MbtiPage })));
+const MbtiTypePage = lazy(() => import('./pages/MbtiPages.tsx').then((m) => ({ default: m.MbtiTypePage })));
 
 export function App() {
   const location = useLocation();
@@ -38,6 +40,8 @@ export function App() {
                 <Route path="/reading" element={<ReadingPage />} />
                 <Route path="/reading/love" element={<LovePage />} />
                 <Route path="/result" element={<ResultPage />} />
+                <Route path="/mbti" element={<MbtiPage />} />
+                <Route path="/mbti/:type" element={<MbtiTypePage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>
