@@ -1,0 +1,97 @@
+# DUANGJAI architecture
+
+## Audit (Milestone 0)
+
+| Item | Finding |
+| --- | --- |
+| Working directory | Empty: no source, package.json or git history |
+| Remote `zhepS-z/DUANGJAI` | Exists, no branches or commits |
+| Reusable code, tarot data, 3D scene | None |
+| Runtime | Node 26, npm 11 |
+| PostgreSQL / Docker on the dev machine | Not installed |
+
+The project is therefore greenfield, and nothing had to be preserved.
+
+## Modules
+
+```
+packages/core      Pure TypeScript. No React, no Three.js, no I/O.
+  tarot/           78-card data, artwork manifest, repository, spreads, draw logic
+  mbti/            16 profiles, personality lens, two-type comparison
+  birth/           Date/time validation, zodiac and Thai weekday symbolism
+  reading/         Card interpretation, spread analysis, composer
+  relationship/    Two-person analysis, What If? scenarios
+  ai/              Provider interface (optional prose enhancement)
+packages/artwork   SVG generator, writes apps/web/public/cards
+apps/server        Fastify REST API, validation, PostgreSQL
+apps/web           React UI
+  three/           TarotScene and friends. Knows card indexes and art URLs, never meanings
+```
+
+Dependency direction: `web -> core`, `server -> core`. `core` depends on nothing.
+
+```
+User input -> Reading context
+  -> Tarot module   (card data + orientation + position + topic)
+  -> MBTI module    (omitted when no MBTI or personalisation is off)
+  -> Birth module   (omitted when no birth date; time never invented)
+  -> Composer       -> structured reading -> optional AI provider -> result
+```
+
+Each module returns structured data. MBTI and birth context add a perspective beside the
+traditional card meaning and never replace it.
+
+## Decisions
+
+1. **npm workspaces.** Package boundaries enforce the rendering / data / interpretation split.
+2. **Vite + React, not Next.js.** The product is a client-heavy WebGL app. SSR adds complexity
+   around Three.js and buys little. The cost is weaker SEO for inner pages.
+3. **Vanilla Three.js, not React Three Fiber.** `TarotScene` is an imperative class with a small
+   event interface. React renders cannot recreate GPU objects.
+4. **Individual meshes, not InstancedMesh.** Each card needs its own hover, drag, flip and
+   artwork. All 78 share one geometry and one back material, so a face-down deck costs 78 small
+   draw calls. Instancing would save calls and make every interaction harder.
+5. **Tiered arc.** 78 cards on one semicircle would each show about a quarter of their width.
+   Concentric tiers, filled in proportion to radius, keep every card separately clickable.
+   Positions come from `arcLayout.ts` and its config.
+6. **Hidden and open decks.** Cards are face down while drawing, so hovering shows the card's
+   place in the arc. Names on hover appear in Explore mode, where the deck is face up, and on
+   revealed cards. Showing names during a draw would defeat the draw.
+7. **PostgreSQL, with PGlite for zero-install development.** `DATABASE_URL` selects a real
+   server through `pg`. Without it the API uses PGlite (PostgreSQL compiled to WASM) in `.data/`.
+   Both run the same migrations.
+8. **Anonymous sessions.** An httpOnly cookie identifies a visitor; only its hash is stored.
+   No email or password is collected. The cost is no cross-device sync.
+9. **Interpretation runs on the server.** Because `core` is isomorphic, the web app can run the
+   same engine locally if the API is unreachable. Saving still needs the API.
+10. **Partner data is minimised.** Another person's birth date and time are used to compute a
+    reading and are never stored.
+11. **No compatibility score.** A percentage would imply a certainty the method does not have.
+12. **Original SVG artwork and synthesised audio.** No third-party licences to track.
+13. **Node runs TypeScript directly.** The server has no build step (Node 22.18+).
+
+## Technical risks
+
+| Risk | Mitigation |
+| --- | --- |
+| 78 cards hurt frame rate | Shared geometry/material, one shadow light, adaptive pixel ratio |
+| 78 full-size textures exhaust memory | One thumbnail atlas; high resolution only for drawn cards |
+| Camera drag versus card drag | Press target decides; movement threshold; second finger always goes to camera |
+| Leaks on route change | `dispose()` owns every GPU resource and listener |
+| No WebGL | 2D picker with the same draw logic |
+| Rule-based text feels generic | Text is chosen by theme, position, topic, orientation and MBTI axis together |
+
+## Roadmap
+
+| # | Milestone | Size |
+| --- | --- | --- |
+| 0 | Audit and architecture | S |
+| 1 | Foundation and design system | M |
+| 2 | 78-card data and draw engine | L |
+| 3 | 3D table and card arc | L |
+| 4 | Interactions, shuffle, sound | L |
+| 5 | Interpretation engine and three reading modes | L |
+| 6 | MBTI profiles and comparison | M |
+| 7 | Relationship and What If? | M |
+| 8 | API, persistence, profile, history, sharing | L |
+| 9 | Tests, optimisation, documentation | M |
