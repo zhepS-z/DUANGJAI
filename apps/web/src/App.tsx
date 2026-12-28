@@ -16,6 +16,7 @@ const LovePage = lazy(() => import('./pages/LovePage.tsx').then((m) => ({ defaul
 const ResultPage = lazy(() => import('./pages/ResultPage.tsx').then((m) => ({ default: m.ResultPage })));
 const MbtiPage = lazy(() => import('./pages/MbtiPages.tsx').then((m) => ({ default: m.MbtiPage })));
 const MbtiTypePage = lazy(() => import('./pages/MbtiPages.tsx').then((m) => ({ default: m.MbtiTypePage })));
+const WhatIfPage = lazy(() => import('./pages/WhatIfPage.tsx').then((m) => ({ default: m.WhatIfPage })));
 
 export function App() {
   const location = useLocation();
@@ -42,6 +43,7 @@ export function App() {
                 <Route path="/result" element={<ResultPage />} />
                 <Route path="/mbti" element={<MbtiPage />} />
                 <Route path="/mbti/:type" element={<MbtiTypePage />} />
+                <Route path="/what-if" element={<WhatIfPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>
