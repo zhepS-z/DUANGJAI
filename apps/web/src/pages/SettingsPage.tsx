@@ -1,0 +1,45 @@
+import { useRef, useState } from 'react';
+import { sounds } from '../audio/SoundEngine.ts';
+import { errorText } from '../services/api.ts';
+import { useProfile } from '../state/profile.ts';
+import { useSettings } from '../state/settings.ts';
+
+const toggles = [
+  ['ambience', 'เพลงบรรยากาศที่โต๊ะไพ่', 'เสียงคลอเบา ๆ เล่นหลังจากคุณแตะโต๊ะครั้งแรก'],
+  ['useMbti', 'ใช้ MBTI ในคำอ่าน', 'ปิดแล้วคำอ่านจะไม่มีมุมของ MBTI'],
+  ['useBirth', 'ใช้สัญลักษณ์วันเกิดในคำอ่าน', 'ปิดแล้วคำอ่านจะไม่กล่าวถึงราศีและวันเกิด'],
+] as const;
+
+export function SettingsPage() {
+  const settings = useSettings();
+  const removeAll = useProfile((s) => s.removeAll);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [message, setMessage] = useState('');
+  return (
+    <section className="page page--narrow">
+      <h1>ตั้งค่า</h1>
+      <div className="setting">
+        <label htmlFor="volume"><strong>ระดับเสียง</strong><span>{settings.muted ? 'ปิดเสียงอยู่' : `${Math.round(settings.volume * 100)}%`}</span></label>
+        <input id="volume" type="range" min="0" max="1" step="0.05" value={settings.muted ? 0 : settings.volume} onChange={(e) => settings.set({ volume: Number(e.target.value), muted: false })} onPointerUp={() => { sounds.unlock(); sounds.play('reveal'); }} />
+      </div>
+      {toggles.map(([key, label, hint]) => (
+        <label key={key} className="setting">
+          <span><strong>{label}</strong><span>{hint}</span></span>
+          <input type="checkbox" role="switch" checked={settings[key]} onChange={(e) => settings.set({ [key]: e.target.checked })} />
+        </label>
+      ))}
+      <h2>ข้อมูลที่เก็บไว้</h2>
+      <p>เราเก็บข้อมูลของคุณ คำอ่านที่กดบันทึก รวมถึงชื่อ MBTI ราศี และไพ่ประจำวันเกิดของอีกฝ่ายในคำอ่านนั้น โดยผูกกับเบราว์เซอร์นี้ ไม่มีอีเมลหรือรหัสผ่าน ถ้าล้างคุกกี้จะเปิดข้อมูลเดิมไม่ได้</p>
+      <button type="button" className="btn btn--danger" onClick={() => dialog.current?.showModal()}>ลบข้อมูลทั้งหมด</button>
+      <p role="status">{message}</p>
+      <dialog ref={dialog} className="dialog" aria-labelledby="delete-title">
+        <h2 id="delete-title">ลบข้อมูลทั้งหมดไหม</h2>
+        <p>ข้อมูลของคุณ คำอ่านที่บันทึกไว้ และลิงก์ที่แชร์จะถูกลบถาวร กู้คืนไม่ได้</p>
+        <div className="row">
+          <button type="button" className="btn btn--danger" onClick={() => { dialog.current?.close(); void removeAll().then(() => setMessage('ลบข้อมูลทั้งหมดแล้ว'), (e) => setMessage(errorText(e))); }}>ลบทั้งหมด</button>
+          <button type="button" className="btn" onClick={() => dialog.current?.close()}>เก็บไว้</button>
+        </div>
+      </dialog>
+    </section>
+  );
+}

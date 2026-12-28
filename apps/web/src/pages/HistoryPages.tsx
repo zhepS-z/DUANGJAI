@@ -1,0 +1,90 @@
+import { getCardById, topics } from '@duangjai/core';
+import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
+import { CardImage } from '../components/CardImage.tsx';
+import { Loading } from '../components/Loading.tsx';
+import { ReadingView } from '../components/ReadingView.tsx';
+import { errorText } from '../services/api.ts';
+import { deleteReading, getReading, getShared, listReadings, shareReading, stopSharing, type HistoryItem, type StoredReading } from '../services/readings.ts';
+import type { Reading } from '@duangjai/core';
+
+const dateText = (iso: string) => new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+const Failed = ({ error }: { error: string }) => (
+  <section className="page page--narrow center"><h1>เปิดหน้านี้ไม่ได้</h1><p className="lead">{error}</p><Link className="btn" to="/reading">ไปเปิดไพ่</Link></section>
+);
+
+export function HistoryPage() {
+  const [items, setItems] = useState<HistoryItem[] | null>(null);
+  const [next, setNext] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => { listReadings().then((r) => { setItems(r.items); setNext(r.next); }, (e) => setError(errorText(e))); }, []);
+  if (error) return <Failed error={error} />;
+  if (!items) return <Loading label="กำลังเปิดบันทึก" />;
+  if (!items.length) return <section className="page page--narrow center"><h1>ยังไม่มีคำอ่านที่บันทึกไว้</h1><p className="lead">หลังเปิดไพ่เสร็จ กดบันทึกคำอ่านเพื่อกลับมาอ่านที่นี่</p><Link className="btn btn--gold" to="/reading">เริ่มเปิดไพ่</Link></section>;
+  return (
+    <section className="page">
+      <h1>บันทึกคำอ่าน</h1>
+      <ul className="history">
+        {items.map((r, i) => (
+          <motion.li key={r.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 8) * 0.05 }}>
+            <Link to={`/history/${r.id}`}>
+              <span className="history__cards">{r.cards.map((c) => <CardImage key={c.cardId} src={getCardById(c.cardId).artwork.front} title={getCardById(c.cardId).name} reversed={c.orientation === 'reversed'} />)}</span>
+              <span>
+                <span className="muted">{r.mode === 'love' ? 'ความสัมพันธ์' : topics.find((t) => t.id === r.topic)!.label}, {dateText(r.createdAt)}</span>
+                <strong>{r.summary}</strong>
+              </span>
+            </Link>
+          </motion.li>
+        ))}
+      </ul>
+      {next && <button type="button" className="btn" onClick={() => void listReadings(next).then((r) => { setItems([...items, ...r.items]); setNext(r.next); }, (e) => setError(errorText(e)))}>ดูเพิ่ม</button>}
+    </section>
+  );
+}
+
+export function SavedReadingPage() {
+  const { id } = useParams();
+  const [stored, setStored] = useState<StoredReading | null>(null);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [confirming, setConfirming] = useState(false);
+  const navigate = useNavigate();
+  useEffect(() => { getReading(id!).then(setStored, (e) => setError(errorText(e))); }, [id]);
+  if (error) return <Failed error={error} />;
+  if (!stored) return <Loading label="กำลังเปิดบันทึก" />;
+  const attempt = (work: Promise<string>) => void work.then(setMessage, (e) => setMessage(errorText(e)));
+  return (
+    <div className="page">
+      <ReadingView
+        reading={stored.reading}
+        actions={
+          <div className="result__actions">
+            <button type="button" className="btn" onClick={() => attempt(shareReading(stored.id).then((r) => { setStored({ ...stored, shareToken: 'on' }); return r === 'copied' ? 'คัดลอกลิงก์แล้ว' : ''; }))}>แชร์ลิงก์</button>
+            {stored.shareToken && <button type="button" className="btn" onClick={() => attempt(stopSharing(stored.id).then(() => { setStored({ ...stored, shareToken: null }); return 'ปิดลิงก์แล้ว คนที่มีลิงก์เดิมจะเปิดไม่ได้'; }))}>เลิกแชร์</button>}
+            <AnimatePresence mode="wait">
+              {confirming ? (
+                <motion.span key="yes" className="row" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                  <button type="button" className="btn btn--danger" onClick={() => void deleteReading(stored.id).then(() => navigate('/history'), (e) => setMessage(errorText(e)))}>ยืนยันลบ</button>
+                  <button type="button" className="btn" onClick={() => setConfirming(false)}>ไม่ลบ</button>
+                </motion.span>
+              ) : <button key="ask" type="button" className="btn btn--danger" onClick={() => setConfirming(true)}>ลบคำอ่านนี้</button>}
+            </AnimatePresence>
+            <p role="status">{message || `บันทึกเมื่อ ${dateText(stored.createdAt)}`}</p>
+          </div>
+        }
+      />
+    </div>
+  );
+}
+
+export function SharedPage() {
+  const { token } = useParams();
+  const [reading, setReading] = useState<Reading | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => { getShared(token!).then((r) => setReading(r.reading), (e) => setError(errorText(e))); }, [token]);
+  if (error) return <Failed error={error} />;
+  if (!reading) return <Loading label="กำลังเปิดคำอ่าน" />;
+  return <div className="page"><ReadingView reading={reading} actions={<div className="result__actions"><Link className="btn btn--gold" to="/reading">เปิดไพ่ของคุณเอง</Link></div>} /></div>;
+}

@@ -14,6 +14,11 @@ const TablePage = lazy(() => import('./pages/TablePage.tsx').then((m) => ({ defa
 const ReadingPage = lazy(() => import('./pages/ReadingPage.tsx').then((m) => ({ default: m.ReadingPage })));
 const LovePage = lazy(() => import('./pages/LovePage.tsx').then((m) => ({ default: m.LovePage })));
 const ResultPage = lazy(() => import('./pages/ResultPage.tsx').then((m) => ({ default: m.ResultPage })));
+const HistoryPage = lazy(() => import('./pages/HistoryPages.tsx').then((m) => ({ default: m.HistoryPage })));
+const SavedReadingPage = lazy(() => import('./pages/HistoryPages.tsx').then((m) => ({ default: m.SavedReadingPage })));
+const SharedPage = lazy(() => import('./pages/HistoryPages.tsx').then((m) => ({ default: m.SharedPage })));
+const ProfilePage = lazy(() => import('./pages/ProfilePage.tsx').then((m) => ({ default: m.ProfilePage })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage.tsx').then((m) => ({ default: m.SettingsPage })));
 const MbtiPage = lazy(() => import('./pages/MbtiPages.tsx').then((m) => ({ default: m.MbtiPage })));
 const MbtiTypePage = lazy(() => import('./pages/MbtiPages.tsx').then((m) => ({ default: m.MbtiTypePage })));
 const WhatIfPage = lazy(() => import('./pages/WhatIfPage.tsx').then((m) => ({ default: m.WhatIfPage })));
@@ -41,6 +46,11 @@ export function App() {
                 <Route path="/reading" element={<ReadingPage />} />
                 <Route path="/reading/love" element={<LovePage />} />
                 <Route path="/result" element={<ResultPage />} />
+                <Route path="/history" element={<HistoryPage />} />
+                <Route path="/history/:id" element={<SavedReadingPage />} />
+                <Route path="/share/:token" element={<SharedPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
+                <Route path="/settings" element={<SettingsPage />} />
                 <Route path="/mbti" element={<MbtiPage />} />
                 <Route path="/mbti/:type" element={<MbtiTypePage />} />
                 <Route path="/what-if" element={<WhatIfPage />} />
