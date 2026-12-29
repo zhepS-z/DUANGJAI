@@ -59,19 +59,19 @@ function room(ctx: Ctx, seed: number, lightY: number) {
   const next = random(seed + 1);
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  glow(ctx, 880, 120, 1000, first, 0.55);
-  glow(ctx, 40, 1050, 950, second, 0.5);
-  glow(ctx, 760, 1900, 800, first, 0.36);
-  glow(ctx, CX, lightY, 620, '#e8c98f', 0.2);
-  for (let i = 0; i < 110; i++) {
+  glow(ctx, 880, 120, 1000, first, 0.42);
+  glow(ctx, 40, 1050, 950, second, 0.38);
+  glow(ctx, 760, 1900, 800, first, 0.24);
+  glow(ctx, CX, lightY, 620, '#e8c98f', 0.15);
+  for (let i = 0; i < 90; i++) {
     const [x, y] = [next() * WIDTH, next() * HEIGHT];
     // A dot over a Thai letter reads as a tone mark, so none are drawn where text goes
     if (x > 50 && x < 1030 && ((y > 200 && y < 440) || (y > 1080 && y < 1760))) continue;
     ctx.globalAlpha = 0.18 + next() * 0.6;
     ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(x, y, 0.8 + next() * 1.8, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, 0.7 + next() * 1.4, 0, 7); ctx.fill();
   }
-  for (let i = 0; i < 7; i++) { ctx.globalAlpha = 0.5 + next() * 0.4; ctx.fillStyle = GOLD; star(ctx, next() < 0.5 ? 40 + next() * 130 : WIDTH - 40 - next() * 130, 280 + next() * 1250, 9 + next() * 12); }
+  for (let i = 0; i < 5; i++) { ctx.globalAlpha = 0.5 + next() * 0.4; ctx.fillStyle = GOLD; star(ctx, next() < 0.5 ? 40 + next() * 130 : WIDTH - 40 - next() * 130, 280 + next() * 1250, 6 + next() * 8); }
   ctx.globalAlpha = 1;
 }
 
@@ -83,12 +83,12 @@ function halo(ctx: Ctx, x: number, y: number, inner: number, outer: number) {
   for (let i = 0; i < 72; i++) {
     ctx.rotate(Math.PI / 36);
     const side = Math.max(0, Math.abs(Math.sin(((i + 1) * Math.PI) / 36)) * 1.6 - 0.75);
-    ctx.globalAlpha = Math.min(1, side) * (i % 2 ? 0.24 : 0.5);
-    ctx.lineWidth = i % 2 ? 1.5 : 2.5;
+    ctx.globalAlpha = Math.min(1, side) * (i % 2 ? 0.2 : 0.4);
+    ctx.lineWidth = i % 2 ? 1 : 1.5;
     ctx.beginPath(); ctx.moveTo(0, -inner); ctx.lineTo(0, -(i % 2 ? inner + (outer - inner) * 0.5 : outer)); ctx.stroke();
   }
-  ctx.globalAlpha = 0.4;
-  ctx.lineWidth = 2;
+  ctx.globalAlpha = 0.3;
+  ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.arc(0, 0, inner - 14, 0, 7); ctx.stroke();
   ctx.restore();
 }
@@ -122,113 +122,115 @@ function write(ctx: Ctx, text: string, { y, width = 880, lines = 1, max, min = m
   return y + size * (leading * rows.length);
 }
 
-const INVITE = ['อยากเปิดไพ่ สแกนตรงนี้', 'ฟรี ไม่ต้องสมัครสมาชิก'] as const;
+const INVITE = 'สแกนเปิดไพ่ฟรี';
 /** The lowest point for text above the code. */
-const FLOOR = 1464;
+const FLOOR = 1500;
 
 function brand(ctx: Ctx, address: string, link: string) {
   // Instagram lays its own controls over the top and bottom, so the outer edges stay empty
   ctx.fillStyle = GOLD; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  ctx.font = display(40, 500);
+  ctx.font = display(32);
   ctx.fillText('DUANGJAI', CX, 262);
   const half = ctx.measureText('DUANGJAI').width / 2;
-  star(ctx, CX - half - 34, 248, 13); star(ctx, CX + half + 34, 248, 13);
+  star(ctx, CX - half - 28, 251, 9); star(ctx, CX + half + 28, 251, 9);
 
+  // Gold straight on the night sky, with no tile. The sky around it is the empty margin scanners need
   const { size, data } = encode(link, { ecc: 'M', border: 0 });
-  // Whole pixels keep the squares sharp, and scanners need four empty squares on every side
-  const dot = Math.floor(264 / (size + 8));
-  const box = dot * (size + 8);
-  const [x, y] = [WIDTH - 56 - box, 1488];
-  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(x, y, box, box, 22); ctx.fill();
-  ctx.fillStyle = '#140d30';
-  data.forEach((row, j) => row.forEach((on, i) => { if (on) ctx.fillRect(x + (i + 4) * dot, y + (j + 4) * dot, dot, dot); }));
+  // Whole pixels keep the squares sharp
+  const dot = Math.max(4, Math.floor(150 / size));
+  const [x, y] = [WIDTH - 84 - dot * size, 1566];
+  ctx.fillStyle = GOLD;
+  data.forEach((row, j) => row.forEach((on, i) => { if (on) ctx.fillRect(x + i * dot, y + j * dot, dot, dot); }));
 
   ctx.textAlign = 'right';
-  const right = x - 34;
-  ctx.fillStyle = IVORY; ctx.font = display(56, 500); ctx.fillText(INVITE[0], right, y + 84, right - 56);
-  ctx.fillStyle = GOLD; ctx.font = body(42, 600); ctx.fillText(INVITE[1], right, y + 158, right - 56);
-  ctx.fillStyle = TEXT; ctx.font = body(34, 500); ctx.fillText(address, right, y + 226, right - 56);
+  const [right, middle] = [x - 30, y + (dot * size) / 2];
+  ctx.font = display(36); ctx.fillText(INVITE, right, middle - 4);
+  ctx.font = body(26, 600);
+  const pill = Math.min(ctx.measureText(address).width + 44, right - 84);
+  ctx.beginPath(); ctx.roundRect(right - pill, middle + 14, pill, 46, 23); ctx.fill();
+  ctx.fillStyle = '#1b1240'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(address, right - pill / 2, middle + 38, pill - 44);
 }
 
 const nameOf = (c: StoryCard) => `${c.name} (${c.nameTh.replace(' ', '\u00a0')})${c.reversed ? ' กลับหัว' : ''}`;
-const quote = (ctx: Ctx, text: string, y: number, lines = 3) => write(ctx, text, { y, width: 880, lines, max: 50, min: 36, font: (s) => display(s, 300), leading: 1.55, bottom: FLOOR });
-const note = (ctx: Ctx, text: string, y: number) => write(ctx, text, { y, max: 34, color: TEXT, font: body });
+const quote = (ctx: Ctx, text: string, y: number, lines = 3) => write(ctx, text, { y, width: 800, lines, max: 42, min: 34, font: (s) => display(s, 300), leading: 1.65, bottom: FLOOR });
+const note = (ctx: Ctx, text: string, y: number) => write(ctx, text, { y, max: 28, color: TEXT, font: body });
 
 type Images = HTMLImageElement[];
 const layouts: { [K in StoryContent['kind']]: Record<StoryTemplate, (ctx: Ctx, c: Extract<StoryContent, { kind: K }>, images: Images) => void> } = {
   tarot: {
     spread(ctx, c, images) {
-      write(ctx, c.title, { y: 310, max: 78 });
-      halo(ctx, CX, 780, 330, 480);
+      write(ctx, c.title, { y: 330, max: 58 });
+      halo(ctx, CX, 760, 320, 460);
       // The outer cards first, so the middle one lies on top
-      for (const i of [0, 4, 1, 3, 2]) { const d = i - 2; drawCard(ctx, images[i]!, c.cards[i]!, CX + d * 172, 760 + d * d * 20, 292, d * 7); }
+      for (const i of [0, 4, 1, 3, 2]) { const d = i - 2; drawCard(ctx, images[i]!, c.cards[i]!, CX + d * 150, 742 + d * d * 17, 256, d * 7); }
       // Names in reading order, as many to a line as fit at one size
-      let y = 1106;
+      let y = 1090;
       const names = c.cards.map((k) => k.name + (k.reversed ? ' กลับหัว' : ''));
       const rows: string[] = [];
-      ctx.font = body(34, 500);
+      ctx.font = body(30);
       for (const name of names) {
         const joined = `${rows.at(-1)}  ·  ${name}`;
-        if (rows.length && ctx.measureText(joined).width <= 940) rows[rows.length - 1] = joined; else rows.push(name);
+        if (rows.length && ctx.measureText(joined).width <= 860) rows[rows.length - 1] = joined; else rows.push(name);
       }
-      for (const row of rows) y = write(ctx, row, { y, width: 960, max: 34, color: GOLD, font: (s) => body(s, 500) });
-      quote(ctx, c.lines.spread, note(ctx, 'คำแนะนำจากไพ่', y + 16) + 2);
+      for (const row of rows) y = write(ctx, row, { y, width: 880, max: 30, color: GOLD, font: body, leading: 1.65 });
+      quote(ctx, c.lines.spread, note(ctx, 'คำแนะนำจากไพ่', y + 28) + 4);
     },
     focus(ctx, c, images) {
       const card = c.cards[c.focus]!;
-      write(ctx, c.title, { y: 300, max: 50, color: TEXT });
-      halo(ctx, CX, 745, 400, 540);
-      drawCard(ctx, images[c.focus]!, card, CX, 745, 400);
-      const y = write(ctx, card.name, { y: 1108, max: 76 });
-      quote(ctx, c.lines.focus, write(ctx, `${card.nameTh}${card.reversed ? ' กลับหัว' : ''}`, { y: y - 14, max: 40, color: GOLD, font: (s) => body(s, 500) }) + 16);
+      write(ctx, c.title, { y: 322, max: 42, color: TEXT });
+      halo(ctx, CX, 750, 370, 500);
+      drawCard(ctx, images[c.focus]!, card, CX, 750, 356);
+      const y = write(ctx, card.name, { y: 1112, max: 58 });
+      quote(ctx, c.lines.focus, write(ctx, `${card.nameTh}${card.reversed ? ' กลับหัว' : ''}`, { y: y - 4, max: 32, color: GOLD, font: body }) + 22);
     },
   },
   relationship: {
     spread(ctx, c, images) {
-      write(ctx, c.title, { y: 310, max: 74 });
+      write(ctx, c.title, { y: 330, max: 58 });
       const [mine, theirs] = c.cards as [StoryCard, StoryCard];
       ctx.save();
-      ctx.strokeStyle = GOLD; ctx.lineWidth = 4; ctx.shadowColor = GOLD; ctx.shadowBlur = 26;
-      ctx.beginPath(); ctx.moveTo(270, 520); ctx.bezierCurveTo(400, 380, 680, 380, 810, 520); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(270, 1010); ctx.bezierCurveTo(400, 1130, 680, 1130, 810, 1010); ctx.stroke();
+      ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.shadowColor = GOLD; ctx.shadowBlur = 18;
+      ctx.beginPath(); ctx.moveTo(320, 540); ctx.bezierCurveTo(430, 425, 650, 425, 760, 540); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(320, 980); ctx.bezierCurveTo(430, 1095, 650, 1095, 760, 980); ctx.stroke();
       ctx.restore();
-      drawCard(ctx, images[0]!, mine, 290, 765, 356, -5);
-      drawCard(ctx, images[1]!, theirs, 790, 765, 356, 5);
-      ctx.fillStyle = GOLD; star(ctx, CX, 765, 54);
-      const y = write(ctx, nameOf(mine), { y: 1120, max: 38, color: GOLD, font: (s) => body(s, 500) });
-      const end = write(ctx, nameOf(theirs), { y: y - 4, max: 38, color: GOLD, font: (s) => body(s, 500) });
-      quote(ctx, c.lines.spread, note(ctx, 'ทางไปต่อของเรา', end + 18) + 2);
+      drawCard(ctx, images[0]!, mine, 318, 760, 306, -5);
+      drawCard(ctx, images[1]!, theirs, 762, 760, 306, 5);
+      ctx.fillStyle = GOLD; star(ctx, CX, 760, 30);
+      const y = write(ctx, nameOf(mine), { y: 1106, max: 32, color: GOLD, font: body });
+      const end = write(ctx, nameOf(theirs), { y, max: 32, color: GOLD, font: body });
+      quote(ctx, c.lines.spread, note(ctx, 'ทางไปต่อของเรา', end + 28) + 4);
     },
     focus(ctx, c, images) {
       const card = c.cards[c.focus]!;
-      write(ctx, 'สิ่งที่เชื่อมเราไว้', { y: 300, max: 62 });
-      halo(ctx, CX, 745, 390, 530);
-      drawCard(ctx, images[0]!, c.cards[0]!, 250, 775, 260, -11);
-      drawCard(ctx, images[1]!, c.cards[1]!, 830, 775, 260, 11);
-      drawCard(ctx, images[c.focus]!, card, CX, 755, 376);
-      const y = write(ctx, card.name, { y: 1108, max: 70 });
-      quote(ctx, c.lines.focus, write(ctx, `${card.nameTh}${card.reversed ? ' กลับหัว' : ''}`, { y: y - 14, max: 40, color: GOLD, font: (s) => body(s, 500) }) + 16);
+      write(ctx, 'สิ่งที่เชื่อมเราไว้', { y: 322, max: 50 });
+      halo(ctx, CX, 750, 360, 490);
+      drawCard(ctx, images[0]!, c.cards[0]!, 290, 775, 224, -10);
+      drawCard(ctx, images[1]!, c.cards[1]!, 790, 775, 224, 10);
+      drawCard(ctx, images[c.focus]!, card, CX, 750, 330);
+      const y = write(ctx, card.name, { y: 1100, max: 58 });
+      quote(ctx, c.lines.focus, write(ctx, `${card.nameTh}${card.reversed ? ' กลับหัว' : ''}`, { y: y - 4, max: 32, color: GOLD, font: body }) + 22);
     },
   },
   mbti: {
     spread(ctx, c) {
-      write(ctx, 'ฉันคือ', { y: 376, max: 52, color: TEXT });
-      halo(ctx, CX, 680, 384, 520);
+      write(ctx, 'ฉันคือ', { y: 440, max: 40, color: TEXT });
+      halo(ctx, CX, 700, 350, 480);
       const g = ctx.createLinearGradient(0, 480, 0, 780);
       g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#bda8ff');
-      ctx.fillStyle = g; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = display(300, 500);
-      ctx.fillText(c.type, CX, 660, 660);
-      write(ctx, c.title, { y: 830, width: 600, max: 84, color: GOLD });
-      const end = quote(ctx, c.phrases.spread, 1110, 2);
-      write(ctx, c.summary, { y: end + 26, width: 860, lines: 4, max: 40, min: 32, color: TEXT, font: body, leading: 1.6, bottom: FLOOR });
+      ctx.fillStyle = g; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = display(210);
+      ctx.fillText(c.type, CX, 680, 560);
+      write(ctx, c.title, { y: 812, width: 500, max: 58, color: GOLD });
+      const end = quote(ctx, c.phrases.spread, 1120, 2);
+      write(ctx, c.summary, { y: end + 28, width: 780, lines: 4, max: 34, min: 30, color: TEXT, font: body, leading: 1.6, bottom: FLOOR });
     },
     focus(ctx, c, images) {
-      write(ctx, `${c.type} ${c.title}`, { y: 300, max: 76 });
-      halo(ctx, CX, 760, 380, 510);
-      drawCard(ctx, images[0]!, c.card, CX, 755, 376);
-      const y = write(ctx, nameOf(c.card), { y: 1096, max: 44, color: GOLD, font: (s) => body(s, 500) });
-      const end = quote(ctx, c.phrases.focus, y + 8, 2);
-      write(ctx, c.summary, { y: end + 20, width: 880, lines: 3, max: 36, min: 30, color: TEXT, font: body, bottom: FLOOR });
+      write(ctx, `${c.type} ${c.title}`, { y: 322, max: 56 });
+      halo(ctx, CX, 760, 360, 490);
+      drawCard(ctx, images[0]!, c.card, CX, 760, 340);
+      const y = write(ctx, nameOf(c.card), { y: 1096, max: 34, color: GOLD, font: body });
+      const end = quote(ctx, c.phrases.focus, y + 14, 2);
+      write(ctx, c.summary, { y: end + 22, width: 780, lines: 3, max: 32, min: 28, color: TEXT, font: body, bottom: FLOOR });
     },
   },
 };
@@ -236,7 +238,7 @@ const layouts: { [K in StoryContent['kind']]: Record<StoryTemplate, (ctx: Ctx, c
 /** Draws a story in the browser. Nothing leaves the device. */
 export async function drawStory(content: StoryContent, template: StoryTemplate, seed: number, address: string, link: string): Promise<Blob> {
   const cards = content.kind === 'mbti' ? [content.card] : content.cards;
-  const sample = JSON.stringify(content) + INVITE.join('');
+  const sample = JSON.stringify(content) + INVITE;
   const [images] = await Promise.all([
     Promise.all(cards.map((c) => loadCard(c.front))),
     // Canvas does not wait for web fonts. The sample makes both the Thai and the Latin file load

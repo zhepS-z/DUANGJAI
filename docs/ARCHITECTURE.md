@@ -108,7 +108,8 @@ traditional card meaning and never replace it.
     text, so names, birth data and ids cannot reach the picture. The other option was rendering on
     the server, which would send private readings away and which the public release has no server
     for. The cost is a layout written by hand. The QR code leads to `/reading`, the same
-    for everyone. `uqr` makes it (MIT, no dependencies); tests read it back with `jsqr`. The address
+    for everyone. `uqr` makes it (MIT, no dependencies); tests read it back with `jsqr`. It is gold on
+    the dark sky to match the design; a few old scanners only read dark on light. The address
     is also written out, for people who see the story on the only phone they have.
 23. **Sharing stops at the system share sheet.** A website cannot open Instagram's story editor or
     learn whether something was posted. The picture is made before the tap, because browsers only
