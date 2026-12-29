@@ -1,5 +1,6 @@
 import { asset } from '../services/hosting.ts';
 import type { StoryCard, StoryContent, StoryTemplate } from './content.ts';
+import { encode } from 'uqr';
 import { fit } from './text.ts';
 
 export const WIDTH = 1080;
@@ -65,7 +66,7 @@ function room(ctx: Ctx, seed: number, lightY: number) {
   for (let i = 0; i < 110; i++) {
     const [x, y] = [next() * WIDTH, next() * HEIGHT];
     // A dot over a Thai letter reads as a tone mark, so none are drawn where text goes
-    if (x > 90 && x < 990 && ((y > 200 && y < 440) || (y > 1080 && y < 1730))) continue;
+    if (x > 50 && x < 1030 && ((y > 200 && y < 440) || (y > 1080 && y < 1760))) continue;
     ctx.globalAlpha = 0.18 + next() * 0.6;
     ctx.fillStyle = '#ffffff';
     ctx.beginPath(); ctx.arc(x, y, 0.8 + next() * 1.8, 0, 7); ctx.fill();
@@ -121,23 +122,36 @@ function write(ctx: Ctx, text: string, { y, width = 880, lines = 1, max, min = m
   return y + size * (leading * rows.length);
 }
 
-function brand(ctx: Ctx, invite: string, address: string) {
-  // Instagram lays its own controls over the top and bottom, so the first and last 200 px stay empty
+const INVITE = ['อยากเปิดไพ่ สแกนตรงนี้', 'ฟรี ไม่ต้องสมัครสมาชิก'] as const;
+/** The lowest point for text above the code. */
+const FLOOR = 1464;
+
+function brand(ctx: Ctx, address: string, link: string) {
+  // Instagram lays its own controls over the top and bottom, so the outer edges stay empty
   ctx.fillStyle = GOLD; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   ctx.font = display(40, 500);
   ctx.fillText('DUANGJAI', CX, 262);
   const half = ctx.measureText('DUANGJAI').width / 2;
   star(ctx, CX - half - 34, 248, 13); star(ctx, CX + half + 34, 248, 13);
-  write(ctx, invite, { y: 1536, max: 50, color: IVORY });
-  ctx.font = body(36, 600);
-  const pill = Math.min(ctx.measureText(address).width + 88, 920);
-  ctx.fillStyle = '#e4dbff'; ctx.beginPath(); ctx.roundRect(CX - pill / 2, 1632, pill, 78, 39); ctx.fill();
-  ctx.fillStyle = '#1b1240'; ctx.textBaseline = 'middle';
-  ctx.fillText(address, CX, 1672, pill - 60);
+
+  const { size, data } = encode(link, { ecc: 'M', border: 0 });
+  // Whole pixels keep the squares sharp, and scanners need four empty squares on every side
+  const dot = Math.floor(264 / (size + 8));
+  const box = dot * (size + 8);
+  const [x, y] = [WIDTH - 56 - box, 1488];
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(x, y, box, box, 22); ctx.fill();
+  ctx.fillStyle = '#140d30';
+  data.forEach((row, j) => row.forEach((on, i) => { if (on) ctx.fillRect(x + (i + 4) * dot, y + (j + 4) * dot, dot, dot); }));
+
+  ctx.textAlign = 'right';
+  const right = x - 34;
+  ctx.fillStyle = IVORY; ctx.font = display(56, 500); ctx.fillText(INVITE[0], right, y + 84, right - 56);
+  ctx.fillStyle = GOLD; ctx.font = body(42, 600); ctx.fillText(INVITE[1], right, y + 158, right - 56);
+  ctx.fillStyle = TEXT; ctx.font = body(34, 500); ctx.fillText(address, right, y + 226, right - 56);
 }
 
 const nameOf = (c: StoryCard) => `${c.name} (${c.nameTh.replace(' ', '\u00a0')})${c.reversed ? ' กลับหัว' : ''}`;
-const quote = (ctx: Ctx, text: string, y: number, lines = 3) => write(ctx, text, { y, width: 880, lines, max: 50, min: 36, font: (s) => display(s, 300), leading: 1.55, bottom: 1500 });
+const quote = (ctx: Ctx, text: string, y: number, lines = 3) => write(ctx, text, { y, width: 880, lines, max: 50, min: 36, font: (s) => display(s, 300), leading: 1.55, bottom: FLOOR });
 const note = (ctx: Ctx, text: string, y: number) => write(ctx, text, { y, max: 34, color: TEXT, font: body });
 
 type Images = HTMLImageElement[];
@@ -206,7 +220,7 @@ const layouts: { [K in StoryContent['kind']]: Record<StoryTemplate, (ctx: Ctx, c
       ctx.fillText(c.type, CX, 660, 660);
       write(ctx, c.title, { y: 830, width: 600, max: 84, color: GOLD });
       const end = quote(ctx, c.phrases.spread, 1110, 2);
-      write(ctx, c.summary, { y: end + 26, width: 860, lines: 4, max: 40, min: 32, color: TEXT, font: body, leading: 1.6, bottom: 1500 });
+      write(ctx, c.summary, { y: end + 26, width: 860, lines: 4, max: 40, min: 32, color: TEXT, font: body, leading: 1.6, bottom: FLOOR });
     },
     focus(ctx, c, images) {
       write(ctx, `${c.type} ${c.title}`, { y: 300, max: 76 });
@@ -214,15 +228,15 @@ const layouts: { [K in StoryContent['kind']]: Record<StoryTemplate, (ctx: Ctx, c
       drawCard(ctx, images[0]!, c.card, CX, 755, 376);
       const y = write(ctx, nameOf(c.card), { y: 1096, max: 44, color: GOLD, font: (s) => body(s, 500) });
       const end = quote(ctx, c.phrases.focus, y + 8, 2);
-      write(ctx, c.summary, { y: end + 20, width: 880, lines: 3, max: 36, min: 30, color: TEXT, font: body, bottom: 1510 });
+      write(ctx, c.summary, { y: end + 20, width: 880, lines: 3, max: 36, min: 30, color: TEXT, font: body, bottom: FLOOR });
     },
   },
 };
 
 /** Draws a story in the browser. Nothing leaves the device. */
-export async function drawStory(content: StoryContent, template: StoryTemplate, seed: number, address: string): Promise<Blob> {
+export async function drawStory(content: StoryContent, template: StoryTemplate, seed: number, address: string, link: string): Promise<Blob> {
   const cards = content.kind === 'mbti' ? [content.card] : content.cards;
-  const sample = JSON.stringify(content) + content.invite;
+  const sample = JSON.stringify(content) + INVITE.join('');
   const [images] = await Promise.all([
     Promise.all(cards.map((c) => loadCard(c.front))),
     // Canvas does not wait for web fonts. The sample makes both the Thai and the Latin file load
@@ -234,7 +248,7 @@ export async function drawStory(content: StoryContent, template: StoryTemplate, 
   room(ctx, seed, 760);
   const layout = layouts[content.kind][template] as (ctx: Ctx, c: StoryContent, images: Images) => void;
   layout(ctx, content, images);
-  brand(ctx, content.invite, address);
+  brand(ctx, address, link);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
   // Safari counts canvas memory until it is collected
   canvas.width = canvas.height = 0;

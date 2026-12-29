@@ -107,11 +107,17 @@ traditional card meaning and never replace it.
     into a 1080×1920 PNG with Canvas 2D. `content.ts` takes only cards, topic, type and one line of
     text, so names, birth data and ids cannot reach the picture. The other option was rendering on
     the server, which would send private readings away and which the public release has no server
-    for. The cost is a layout written by hand. There is no QR code: a story is seen on the phone
-    that would have to scan it, so the address is written out.
+    for. The cost is a layout written by hand. The QR code leads to `/reading`, the same
+    for everyone. `uqr` makes it (MIT, no dependencies); tests read it back with `jsqr`. The address
+    is also written out, for people who see the story on the only phone they have.
 23. **Sharing stops at the system share sheet.** A website cannot open Instagram's story editor or
     learn whether something was posted. The picture is made before the tap, because browsers only
     open the sheet during one. Without file sharing, download is the main button.
+24. **AdSense on the Vercel site only.** `vite.config.ts` adds the script to that build. Google reads
+    `ads.txt` from the root of a domain, which a project page on `github.io` cannot provide. Where
+    ads appear is set in the AdSense console (Auto ads); keep `/reading/table` excluded, because an
+    ad there would cover the 3D controls. The script shares the page's origin, so it could read
+    local storage; that is the price of any ad network on a browser-only site.
 
 ## Releases
 

@@ -1,3 +1,5 @@
+import { asset } from '../services/hosting.ts';
+
 export const FILE_NAME = 'duangjai-story.png';
 export const storyFile = (blob: Blob) => new File([blob], FILE_NAME, { type: 'image/png' });
 
@@ -22,3 +24,5 @@ export function downloadStory(url: string) {
 
 /** The site's address as people would type it. */
 export const siteAddress = () => (location.host + import.meta.env.BASE_URL).replace(/\/$/, '');
+/** Where the code in the picture leads: straight to choosing a reading. It is the same for everyone and says nothing about this one. */
+export const drawLink = () => `${location.origin}${asset('reading')}`;

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import jsQR from 'jsqr';
 import { readFileSync } from 'node:fs';
 
 const cards = [['wands-10', 'reversed'], ['cups-05', 'upright'], ['major-13', 'upright'], ['pentacles-14', 'upright'], ['major-10', 'reversed']].map(([cardId, orientation]) => ({ cardId, orientation }));
@@ -17,6 +18,19 @@ async function openStory(page: Page, kind: keyof typeof pages = 'tarot') {
 }
 const preview = (page: Page) => page.locator('.story__preview img');
 const dialog = (page: Page) => page.getByRole('dialog');
+// The package's types and its CommonJS file disagree about where the function is
+const readCode = (jsQR as unknown as { default?: typeof jsQR }).default ?? jsQR;
+/** Reads the code the way a phone would: from the bottom right quarter, at half size. */
+async function scan(page: Page) {
+  const pixels = await preview(page).evaluate((img: HTMLImageElement) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 270; canvas.height = 480;
+    const ctx = canvas.getContext('2d')!;
+    ctx.drawImage(img, 540, 960, 540, 960, 0, 0, 270, 480);
+    return [...ctx.getImageData(0, 0, 270, 480).data];
+  });
+  return readCode(new Uint8ClampedArray(pixels), 270, 480)?.data;
+}
 const src = (page: Page) => preview(page).getAttribute('src');
 
 for (const kind of ['tarot', 'relationship', 'mbti'] as const) {
@@ -29,6 +43,7 @@ for (const kind of ['tarot', 'relationship', 'mbti'] as const) {
       await look.click();
       await expect(look).toHaveAttribute('aria-pressed', 'true');
       await expect(dialog(page).getByText('กำลังวาดรูป')).toBeHidden();
+      expect(await scan(page)).toBe(new URL('/reading', page.url()).href);
       const [download] = await Promise.all([page.waitForEvent('download'), dialog(page).getByRole('button', { name: 'ดาวน์โหลดรูป' }).click()]);
       expect(download.suggestedFilename()).toBe('duangjai-story.png');
       const png = readFileSync(await download.path());

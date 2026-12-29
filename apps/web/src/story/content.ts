@@ -8,9 +8,9 @@ export type StoryTemplate = 'spread' | 'focus';
  * notes about MBTI inside a reading or an id has no way into the picture.
  */
 export type StoryContent =
-  | { kind: 'tarot'; title: string; cards: StoryCard[]; focus: number; lines: Record<StoryTemplate, string>; invite: string }
-  | { kind: 'relationship'; title: string; cards: StoryCard[]; focus: number; lines: Record<StoryTemplate, string>; invite: string }
-  | { kind: 'mbti'; type: MbtiType; title: string; card: StoryCard; summary: string; phrases: Record<StoryTemplate, string>; invite: string };
+  | { kind: 'tarot'; title: string; cards: StoryCard[]; focus: number; lines: Record<StoryTemplate, string> }
+  | { kind: 'relationship'; title: string; cards: StoryCard[]; focus: number; lines: Record<StoryTemplate, string> }
+  | { kind: 'mbti'; type: MbtiType; title: string; card: StoryCard; summary: string; phrases: Record<StoryTemplate, string> };
 
 export const templateNames: Record<StoryContent['kind'], Record<StoryTemplate, string>> = {
   tarot: { spread: 'ไพ่ทั้งห้า', focus: 'ไพ่เด่น' },
@@ -29,13 +29,13 @@ export function readingStory(reading: Reading): StoryContent {
   const line = (i: number) => reading.cards[i]!.traditionalMeaning;
   if (reading.spread === 'relationship') {
     // The third card is what joins the two people, the fifth is the way forward
-    return { kind: 'relationship', title: 'เรื่องของเราสองคน', cards, focus: 2, lines: { spread: line(4), focus: line(2) }, invite: 'ลองเปิดไพ่ของคุณ' };
+    return { kind: 'relationship', title: 'เรื่องของเราสองคน', cards, focus: 2, lines: { spread: line(4), focus: line(2) } };
   }
   const topic = topics.find((t) => t.id === reading.topic)!.label;
-  return { kind: 'tarot', title: `ไพ่เรื่อง${topic}`, cards, focus: 4, lines: { spread: line(4), focus: line(4) }, invite: 'แล้วไพ่ของคุณจะบอกอะไร' };
+  return { kind: 'tarot', title: `ไพ่เรื่อง${topic}`, cards, focus: 4, lines: { spread: line(4), focus: line(4) } };
 }
 
 export function mbtiStory(type: MbtiType): StoryContent {
   const p = getMbti(type);
-  return { kind: 'mbti', type, title: p.name, card: toCard(p.card.id), summary: p.tendencies, phrases: { spread: `จุดเด่นคือ${p.facets.gifts[0]}`, focus: p.card.why }, invite: 'ค้นพบคำตอบของตัวเอง' };
+  return { kind: 'mbti', type, title: p.name, card: toCard(p.card.id), summary: p.tendencies, phrases: { spread: `จุดเด่นคือ${p.facets.gifts[0]}`, focus: p.card.why } };
 }

@@ -1,6 +1,6 @@
 import { Download, ImageUp, Link2, RefreshCw, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { siteAddress, canShareStory, downloadStory, shareStory, storyFile } from '../story/share.ts';
+import { canShareStory, downloadStory, drawLink, shareStory, siteAddress, storyFile } from '../story/share.ts';
 import { templateNames, type StoryContent, type StoryTemplate } from '../story/content.ts';
 import { GlassIconButton } from './glass/Glass.tsx';
 
@@ -31,7 +31,7 @@ export function StoryShare({ content, getLink, linkNote }: Props) {
     let url = '';
     setState('drawing');
     // The drawing code is only downloaded by people who open this
-    import('../story/draw.ts').then((m) => m.drawStory(JSON.parse(key) as StoryContent, template, seed, siteAddress())).then((blob) => {
+    import('../story/draw.ts').then((m) => m.drawStory(JSON.parse(key) as StoryContent, template, seed, siteAddress(), drawLink())).then((blob) => {
       if (!current) return;
       const file = storyFile(blob);
       url = URL.createObjectURL(blob);
