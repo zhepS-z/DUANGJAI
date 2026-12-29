@@ -4,7 +4,9 @@ A Thai-language 3D tarot table that combines tarot, MBTI and birth symbolism. It
 reflection. It does not predict the future or diagnose anyone.
 
 - 78-card deck with original artwork, laid out in an arc on a Three.js table
+- A guided start, one question at a time: how to draw, what to ask, which deck
 - Three reading modes: pick your own cards, automatic draw, and a relationship reading
+- Two decks: all 78 cards, or the 22 Major Arcana
 - 16 MBTI profiles with tarot associations and a two-type comparison
 - "What If?" relationship scenarios
 - Saved history, private share links, and deletion of all stored data
@@ -53,8 +55,8 @@ Build it locally with `npm run build:pages`.
 
 | Command | Covers |
 | --- | --- |
-| `npm test` | Tarot data, draw, engine, arc layout, API |
-| `npm run test:e2e` | Browser journeys and the 3D table. Uses installed Edge or Chrome |
+| `npm test` | Tarot data, decks, draw, engine, reading flow rules, arc layout, API |
+| `npm run test:e2e` | Guided flow, journeys, five screen widths and the 3D table. Uses installed Edge or Chrome |
 | `npm run test:pages` | The GitHub Pages build. Run `build:pages` first |
 | `npm run typecheck` | Types |
 

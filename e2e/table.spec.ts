@@ -133,7 +133,7 @@ test('leaving the table releases the WebGL context', async ({ page }) => {
   await page.goto('/deck');
   await page.waitForFunction(() => 'tarotScene' in window);
   for (let i = 0; i < 4; i++) {
-    await page.getByRole('link', { name: 'DUANGJAI หน้าแรก' }).click();
+    await page.getByRole('link', { name: 'กลับหน้าแรก' }).click();
     await expect(page.locator('canvas')).toHaveCount(0);
     await page.goBack();
     await expect(page.locator('canvas')).toHaveCount(1);

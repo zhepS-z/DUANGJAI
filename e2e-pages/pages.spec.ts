@@ -14,13 +14,15 @@ function watch(page: Page) {
 test('profile, table, reading, history, share and delete work without a server', async ({ page, browser }) => {
   test.setTimeout(90_000);
   const problems = watch(page);
-  await page.goto('profile?next=reading');
+  await page.goto('reading?mode=auto');
+  await page.getByRole('button', { name: /^การงาน/ }).click();
+  await page.getByRole('link', { name: /เพิ่มวันเกิดและ MBTI/ }).click();
   await page.getByLabel('ชื่อที่อยากให้เรียก').fill('ใบเฟิร์น');
   await page.getByLabel('วันเกิด').fill('1998-03-14');
   await page.getByLabel('MBTI').selectOption('INFP');
   await page.getByRole('button', { name: 'บันทึกข้อมูล' }).click();
-  await page.getByRole('button', { name: /ระบบสุ่ม/ }).click();
-  await page.getByRole('button', { name: 'ไปที่โต๊ะไพ่' }).click();
+  await page.getByRole('button', { name: /^ไพ่ชุดใหญ่/ }).click();
+  await page.getByRole('button', { name: 'เข้าสู่โต๊ะไพ่' }).click();
   await page.getByRole('button', { name: 'สับไพ่' }).click();
   await page.getByRole('button', { name: 'อ่านความหมาย' }).click({ timeout: 60_000 });
   await expect(page.getByText('มุมของ MBTI').first()).toBeVisible();
@@ -39,6 +41,7 @@ test('profile, table, reading, history, share and delete work without a server',
   const stranger = await (await browser.newContext()).newPage();
   await stranger.goto(link);
   await expect(stranger.locator('.result__head h1')).toHaveText(summary);
+  await expect(stranger.getByText('ไพ่ชุดใหญ่ล้วน')).toBeVisible();
   await expect(stranger.locator('main')).not.toContainText(/ใบเฟิร์น|INFP|ราศี/);
   await stranger.goto(link.replace(/share\/.*/, 'share/love~five~nope'));
   await expect(stranger.getByText('ไม่พบข้อมูลนี้')).toBeVisible();

@@ -11,15 +11,17 @@ const people = (page: Page) => ({ self: page.getByRole('group', { name: 'คุ�
 test('profile, automatic draw, result, save, history, share and delete', async ({ page, browser }) => {
   test.setTimeout(120_000);
   await page.goto('/reading?mode=auto');
-  await page.getByRole('link', { name: 'ใส่ข้อมูลเพื่อปรับคำอ่าน' }).click();
+  await page.getByRole('button', { name: /^การงาน/ }).click();
+  await page.getByRole('link', { name: /เพิ่มวันเกิดและ MBTI/ }).click();
   await page.getByLabel('ชื่อที่อยากให้เรียก').fill('ใบเฟิร์น');
   await page.getByLabel('วันเกิด').fill('1998-03-14');
   await page.getByLabel('MBTI').selectOption('INFP');
   await page.getByRole('button', { name: 'บันทึกข้อมูล' }).click();
-  await expect(page.getByText('คำอ่านจะปรับตามวันเกิด และ INFP')).toBeVisible();
-  await page.getByRole('button', { name: /^ให้สำรับเลือก|ระบบสุ่ม/ }).click();
-  await page.getByRole('button', { name: /^การงาน/ }).click();
-  await page.getByRole('button', { name: 'ไปที่โต๊ะไพ่' }).click();
+  // Back at the same step with the earlier answers intact
+  await expect(page.getByText('คำอ่านจะใช้ INFP และวันเกิด ของคุณ')).toBeVisible();
+  await expect(page.locator('.chip')).toHaveText(['สุ่มไพ่ให้ฉัน', 'การงาน']);
+  await page.getByRole('button', { name: /^ไพ่เต็มสำรับ/ }).click();
+  await page.getByRole('button', { name: 'เข้าสู่โต๊ะไพ่' }).click();
   await page.getByRole('button', { name: 'สับไพ่' }).click();
   await page.getByRole('button', { name: 'อ่านความหมาย' }).click({ timeout: 60_000 });
 
@@ -58,17 +60,21 @@ test('profile, automatic draw, result, save, history, share and delete', async (
 
 test('relationship reading uses both people and the relationship spread', async ({ page }) => {
   await page.goto('/reading/love');
+  await page.getByRole('button', { name: /^คนรักเก่า/ }).click();
+  await page.getByRole('button', { name: /^ไพ่ชุดใหญ่/ }).click();
+  await page.getByRole('button', { name: /เพิ่ม MBTI หรือวันเกิด/ }).click();
   const { self, other } = people(page);
-  await page.getByRole('button', { name: 'คนรักเก่า' }).click();
   await self.getByLabel('วันเกิด').fill('1998-03-14');
   await other.getByLabel('ชื่อ').fill('ต้น');
   await other.getByLabel('MBTI').selectOption('ESTJ');
-  await page.getByRole('button', { name: 'ไปที่โต๊ะไพ่' }).click();
+  await page.getByRole('button', { name: 'เข้าสู่โต๊ะไพ่' }).click();
   await expect(page.getByText('นึกถึงคนสองคน')).toBeVisible();
-  await page.evaluate((cards) => { const s = JSON.parse(sessionStorage.getItem('duangjai-reading')!); s.state.cards = cards; sessionStorage.setItem('duangjai-reading', JSON.stringify(s)); }, drawn);
+  await page.evaluate((cards) => { const s = JSON.parse(sessionStorage.getItem('duangjai-reading')!); s.state.cards = cards.map((c, i) => ({ ...c, cardId: `major-0${i + 1}` })); sessionStorage.setItem('duangjai-reading', JSON.stringify(s)); }, drawn);
   await page.goto('/result');
   await expect(page.getByRole('heading', { name: 'เรื่องของคนสองคน' })).toBeVisible();
   await expect(page.locator('.people')).toContainText('ต้น');
+  await expect(page.locator('.people')).toContainText('ราศี');
+  await expect(page.getByText('ไพ่ชุดใหญ่ล้วน')).toBeVisible();
   await expect(page.locator('.sections').first().locator('section')).toHaveCount(7);
 });
 
@@ -124,18 +130,24 @@ test('a reading still opens when the API is down', async ({ page }) => {
   await expect(page.getByText('ตรวจอินเทอร์เน็ต')).toBeVisible();
 });
 
-for (const [name, width, height] of [['phone', 360, 740], ['tablet', 768, 1024], ['desktop', 1360, 820]] as const) {
-  test(`no page overflows or logs errors on ${name}`, async ({ page }) => {
+for (const [width, height] of [[375, 667], [390, 844], [768, 1024], [1024, 768], [1440, 900]] as const) {
+  test(`pages fit, controls are named and touchable at ${width}px`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.setViewportSize({ width, height });
-    await withSpread(page);
-    for (const path of ['/', '/reading', '/reading/love', '/result', '/mbti', '/mbti/infj', '/what-if', '/history', '/profile', '/settings', '/nowhere']) {
+    await withSpread(page, { deck: 'full' });
+    for (const path of ['/', '/reading', '/reading?step=topic', '/reading?step=setup', '/result', '/mbti', '/mbti/infj', '/what-if', '/history', '/profile', '/settings', '/nowhere']) {
       await page.goto(path);
       await expect(page.locator('main h1')).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
-      const unnamed = await page.evaluate(() => [...document.querySelectorAll('button, a[href], input, select')].filter((e) => !(e.getAttribute('aria-label') || e.textContent?.trim() || (e as HTMLInputElement).labels?.length)).length);
-      expect(unnamed, `${path}: controls without a name`).toBe(0);
+      const problems = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('button, a[href], input, select')].flatMap((e) => {
+        const box = e.getBoundingClientRect();
+        const name = e.getAttribute('aria-label') || e.textContent?.trim() || (e as HTMLInputElement).labels?.length;
+        // Links inside text, the skip link and switches with a large label are exempt from the size rule
+        const small = !e.matches('.link, .skip, [role=switch], [type=range], .brand') && box.width > 0 && (box.width < 40 || box.height < 40);
+        return [...(name ? [] : [`no name: ${e.outerHTML.slice(0, 80)}`]), ...(small ? [`${Math.round(box.width)}x${Math.round(box.height)}: ${e.outerHTML.slice(0, 80)}`] : [])];
+      }));
+      expect(problems, path).toEqual([]);
     }
     expect(errors).toEqual([]);
   });

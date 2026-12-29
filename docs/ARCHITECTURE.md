@@ -25,6 +25,8 @@ packages/core      Pure TypeScript. No React, no Three.js, no I/O.
 packages/artwork   SVG generator, writes apps/web/public/cards
 apps/server        Fastify REST API, validation, PostgreSQL
 apps/web           React UI
+  components/glass Liquid Glass components: panels, chips, icon buttons, selection cards, bubble
+  state/           Reading answers, profile and settings. The step rules live in reading.ts
   three/           TarotScene and friends. Knows card indexes and art URLs, never meanings
 ```
 
@@ -77,6 +79,25 @@ traditional card meaning and never replace it.
     with `browserApi.ts`, which answers the same routes from `core` and local storage. Pages and
     components do not know the difference. The cost is that data is per browser, unprotected from
     other scripts on the same `github.io` origin, and share links cannot be revoked.
+16. **One question per screen.** `/reading` asks for the mode, then the topic, then the deck. The
+    step is in the address, so the browser's back button works, and `reachableStep` stops any
+    address from skipping an unanswered question. Changing an answer clears the drawn cards and
+    keeps every other answer. A relationship reading asks who it is about instead of the topic,
+    because its topic is always love. `/reading/love` redirects into the same flow.
+17. **Two decks.** The full 78 cards, or the 22 Major Arcana. The choice changes the 3D arc, the
+    draw, the composed text, and what the API accepts. Every reading uses five cards, because the
+    positions and the composer are written for five.
+18. **Glass without heavy blur.** `backdrop-filter` is only on elements that float over content,
+    normally two at a time. Tiles and panels in the page use the same light and edges with no
+    blur. Browsers without the filter, and visitors who ask for less transparency, get solid
+    surfaces. One bubble per group moves by transform; there is no page-wide pointer tracking.
+19. **Quiet by default.** Ambient sound is off until the visitor turns it on. Effects play only
+    after a gesture, and the sound button mutes everything at once.
+
+## Not in the product
+
+Login, a premium tier, daily tarot and a choice of card count do not exist, so the interface does
+not offer them.
 
 ## Technical risks
 
@@ -103,6 +124,7 @@ traditional card meaning and never replace it.
 | 7 | Relationship and What If? | M |
 | 8 | API, persistence, profile, history, sharing | L |
 | 9 | Tests, optimisation, documentation | M |
+| 10 | Liquid Glass redesign and guided reading flow | L |
 
 All milestones are implemented.
 
