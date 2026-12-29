@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { api } from '../services/api.ts';
 import { emptyPerson, useReading, type PersonDraft } from './reading.ts';
-import { useTakeaway } from './takeaway.ts';
 
 interface Remote { displayName: string | null; birthDate: string; birthTime: string | null; mbti: string | null }
 interface ProfileState {
@@ -34,7 +33,6 @@ export const useProfile = create<ProfileState>()((set) => ({
   async removeAll() {
     await api('DELETE', '/profile');
     useReading.getState().reset();
-    useTakeaway.getState().reset();
     set({ profile: null });
   },
 }));

@@ -39,10 +39,15 @@ export const deleteReading = (id: string) => api<void>('DELETE', `/readings/${id
 export const stopSharing = (id: string) => api<void>('DELETE', `/readings/${id}/share`);
 export const getShared = (token: string) => api<{ createdAt: string; reading: Reading }>('GET', `/shared/${encodeURIComponent(token)}`);
 
+/** The public link. It shows the cards and what they say, and nothing about the people. */
+export async function readingLink(id: string): Promise<string> {
+  const { token } = await api<{ token: string }>('POST', `/readings/${id}/share`);
+  return `${location.origin}${asset(`share/${token}`)}`;
+}
+
 /** Opens the share sheet where there is one, otherwise copies the link. */
 export async function shareReading(id: string): Promise<'shared' | 'copied' | 'cancelled'> {
-  const { token } = await api<{ token: string }>('POST', `/readings/${id}/share`);
-  const url = `${location.origin}${asset(`share/${token}`)}`;
+  const url = await readingLink(id);
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
     try { await navigator.share({ title: 'คำอ่านไพ่จาก DUANGJAI', url }); return 'shared'; } catch (e) { if ((e as Error).name === 'AbortError') return 'cancelled'; }
   }

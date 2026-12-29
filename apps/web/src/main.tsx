@@ -14,6 +14,9 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { App } from './App.tsx';
 
+// Notes from a short-lived feature. Nothing can show them any more, so they are not left behind
+try { localStorage.removeItem('duangjai-takeaway'); } catch { /* storage is blocked */ }
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL}>

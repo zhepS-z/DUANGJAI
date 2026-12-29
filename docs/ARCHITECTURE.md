@@ -103,6 +103,15 @@ traditional card meaning and never replace it.
     Fastify API to Vercel would need serverless adapters, pooled PostgreSQL and a shared rate
     limiter, and V1 gains only cross-tab storage from it. The cost is the same as decision 15:
     history stays in one browser.
+22. **Story pictures are drawn on the device.** `apps/web/src/story/` turns a reading or an MBTI type
+    into a 1080×1920 PNG with Canvas 2D. `content.ts` takes only cards, topic, type and one line of
+    text, so names, birth data and ids cannot reach the picture. The other option was rendering on
+    the server, which would send private readings away and which the public release has no server
+    for. The cost is a layout written by hand. There is no QR code: a story is seen on the phone
+    that would have to scan it, so the address is written out.
+23. **Sharing stops at the system share sheet.** A website cannot open Instagram's story editor or
+    learn whether something was posted. The picture is made before the tap, because browsers only
+    open the sheet during one. Without file sharing, download is the main button.
 
 ## Releases
 
@@ -170,3 +179,4 @@ All milestones are implemented.
 - A real PostgreSQL server. Tests run on PGlite. Set `TEST_DATABASE_URL` to run them on a server.
 - Frame rate on low-end devices and real phones. Phone layouts were checked at emulated sizes.
 - Browsers other than Chromium, and screen readers.
+- Sharing to Instagram on a real iPhone or Android phone. Tests stand in for the share sheet.

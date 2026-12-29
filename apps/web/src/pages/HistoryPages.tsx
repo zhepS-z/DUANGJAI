@@ -1,5 +1,5 @@
 import { getCardById, topics } from '@duangjai/core';
-import { Link2Off, Share2, Trash2 } from 'lucide-react';
+import { Link2Off, Share2, Sparkles, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -7,10 +7,11 @@ import { CardImage } from '../components/CardImage.tsx';
 import { ComingSoonPage } from '../components/ComingSoon.tsx';
 import { Loading } from '../components/Loading.tsx';
 import { ReadingView } from '../components/ReadingView.tsx';
+import { StoryShare } from '../components/StoryShare.tsx';
 import { BROWSER_ONLY } from '../services/hosting.ts';
 import { ApiError, errorText } from '../services/api.ts';
-import { deleteReading, getReading, getShared, listReadings, shareReading, stopSharing, type HistoryItem, type StoredReading } from '../services/readings.ts';
-import { takeawayKey, useTakeaway } from '../state/takeaway.ts';
+import { deleteReading, getReading, getShared, listReadings, readingLink, shareReading, stopSharing, type HistoryItem, type StoredReading } from '../services/readings.ts';
+import { readingStory } from '../story/content.ts';
 import type { Reading } from '@duangjai/core';
 
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -80,12 +81,13 @@ export function SavedReadingPage() {
         reading={stored.reading}
         actions={
           <div className="result__actions">
+            <StoryShare content={readingStory(stored.reading)} getLink={async () => { const url = await readingLink(stored.id); setStored({ ...stored, shareToken: 'on' }); return url; }} linkNote="ลิงก์นี้ไม่แสดงชื่อหรือวันเกิดของคุณ" />
             <button type="button" className="btn" onClick={() => attempt(shareReading(stored.id).then((r) => { setStored({ ...stored, shareToken: 'on' }); return r === 'copied' ? 'คัดลอกลิงก์แล้ว' : ''; }))}><Share2 aria-hidden="true" />แชร์ลิงก์</button>
             {stored.shareToken && !BROWSER_ONLY && <button type="button" className="btn" onClick={() => attempt(stopSharing(stored.id).then(() => { setStored({ ...stored, shareToken: null }); return 'ปิดลิงก์แล้ว คนที่มีลิงก์เดิมจะเปิดไม่ได้'; }))}><Link2Off aria-hidden="true" />เลิกแชร์</button>}
             <AnimatePresence mode="wait">
               {confirming ? (
                 <motion.span key="yes" className="row" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                  <button type="button" className="btn btn--danger" onClick={() => void deleteReading(stored.id).then(() => { useTakeaway.getState().forget(takeawayKey(stored.reading)); navigate('/history'); }, (e) => setMessage(errorText(e)))}>ยืนยันลบ</button>
+                  <button type="button" className="btn btn--danger" onClick={() => void deleteReading(stored.id).then(() => navigate('/history'), (e) => setMessage(errorText(e)))}>ยืนยันลบ</button>
                   <button type="button" className="btn" onClick={() => setConfirming(false)}>ไม่ลบ</button>
                 </motion.span>
               ) : <button key="ask" type="button" className="btn btn--danger" onClick={() => setConfirming(true)}><Trash2 aria-hidden="true" />ลบคำอ่านนี้</button>}
@@ -107,5 +109,14 @@ export function SharedPage() {
   if (locked) return <ComingSoonPage feature="relationship" />;
   if (error) return <Failed error={error} />;
   if (!reading) return <Loading label="กำลังเปิดคำอ่าน" />;
-  return <div className="page"><ReadingView reading={reading} actions={<div className="result__actions"><Link className="btn btn--primary" to="/reading">เปิดไพ่ของคุณเอง</Link></div>} /></div>;
+  return (
+    <div className="page">
+      <ReadingView reading={reading} actions={<div className="result__actions"><Link className="btn btn--primary" to="/reading">เปิดไพ่ของคุณเอง</Link></div>} />
+      <section className="band invite">
+        <h2>แล้วไพ่ของคุณจะบอกอะไร</h2>
+        <p className="lead">เลือกเรื่องที่อยากรู้แล้วเปิดไพ่ห้าใบได้เลย ไม่ต้องสมัครสมาชิก</p>
+        <Link className="btn btn--primary" to="/reading"><Sparkles aria-hidden="true" />เริ่มเปิดไพ่</Link>
+      </section>
+    </div>
+  );
 }

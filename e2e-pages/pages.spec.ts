@@ -31,6 +31,9 @@ test('profile, table, reading, history, share and delete work without a server',
   await page.getByRole('button', { name: 'แชร์ลิงก์' }).click();
   await expect(page.getByText('คัดลอกลิงก์แล้ว')).toBeVisible();
   const link = await page.evaluate(() => navigator.clipboard.readText());
+  await page.getByRole('button', { name: 'แชร์ลง Instagram Story' }).click();
+  await expect(page.locator('.story__preview img')).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'ปิด', exact: true }).click();
 
   await page.goto('history');
   await page.locator('.history a').click();

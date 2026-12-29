@@ -3,7 +3,6 @@ import { motion } from 'motion/react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { CardImage } from './CardImage.tsx';
-import { Takeaway } from './Takeaway.tsx';
 
 export function RelationshipSections({ analysis }: { analysis: RelationshipAnalysis }) {
   return (
@@ -80,7 +79,6 @@ export function ReadingView({ reading, actions }: { reading: Reading; actions?: 
         })}
       </section>
       {reading.relationship && <section><h2>เรื่องของคนสองคน</h2><RelationshipSections analysis={reading.relationship} /></section>}
-      <Takeaway reading={reading} />
       {reading.birth && (
         <section className="result__birth">
           <h2>{reading.birth.headline}</h2>

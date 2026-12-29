@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { CardImage } from '../components/CardImage.tsx';
 import { MbtiSelect } from '../components/PersonFields.tsx';
+import { StoryShare } from '../components/StoryShare.tsx';
+import { mbtiStory } from '../story/content.ts';
 import { useProfile } from '../state/profile.ts';
 import { NotFoundPage } from './NotFoundPage.tsx';
 
@@ -77,6 +79,7 @@ export function MbtiTypePage() {
             {drawn ? mbtiPerspective(p.type, card.associated_themes[0]!, 'present', 0) : p.card.why}
           </motion.blockquote>
           {drawn && <p className="muted">{cardName(card)}{drawn.orientation === 'reversed' && ' กลับหัว'}: {card[drawn.orientation].personal_growth}</p>}
+          <StoryShare content={mbtiStory(p.type)} getLink={async () => location.href} linkNote="ลิงก์นี้เปิดหน้าของบุคลิกแบบนี้ ไม่มีข้อมูลของคุณ" />
         </div>
       </div>
       <div className="type__detail">
