@@ -4,6 +4,9 @@
 .skip:focus { top: 12px; }
 
 .nav { position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 14px clamp(16px, 3vw, 40px); pointer-events: none; }
+/* Page text fades out under the pinned header instead of showing through the logo */
+.nav::before { content: ''; position: absolute; inset: 0 0 -20px; z-index: -1; pointer-events: none; background: linear-gradient(var(--ink) 74%, transparent); opacity: 0; transition: opacity .25s; }
+.nav.is-scrolled::before { opacity: 1; }
 .nav > * { pointer-events: auto; }
 .nav > :last-child { justify-self: end; }
 .brand { display: flex; align-items: center; justify-self: start; gap: 10px; color: var(--ivory); font: 500 1.12rem/1 var(--display); text-decoration: none; }

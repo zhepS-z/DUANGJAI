@@ -1,5 +1,5 @@
 import { Brain, History, Layers, Settings, Sparkles, Split, UserRound } from 'lucide-react';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { asset } from '../services/hosting.ts';
 import { BubbleGroup } from './glass/BubbleGroup.tsx';
@@ -19,8 +19,15 @@ const personal = [
 
 /** Glass navigation: a floating bar on top of wide screens, a tab bar at the bottom of small ones. */
 function GlassNavigation() {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(scrollY > 8);
+    update();
+    addEventListener('scroll', update, { passive: true });
+    return () => removeEventListener('scroll', update);
+  }, []);
   return (
-    <header className="nav">
+    <header className={scrolled ? 'nav is-scrolled' : 'nav'}>
       <Link className="brand" to="/" aria-label="DUANGJAI หน้าแรก">
         <img src={asset('/favicon.svg')} alt="" width="32" height="32" />
         <span>DUANGJAI</span>

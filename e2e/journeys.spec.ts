@@ -152,3 +152,23 @@ for (const [width, height] of [[375, 667], [390, 844], [768, 1024], [1024, 768],
     expect(errors).toEqual([]);
   });
 }
+
+test('page text fades out under the pinned header', async ({ page }) => {
+  const fade = () => page.locator('.nav').evaluate((e) => getComputedStyle(e, '::before').opacity);
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: 600 });
+    await withSpread(page);
+    await page.goto('/result');
+    await expect(page.locator('main h1')).toBeVisible();
+    expect(await fade()).toBe('0');
+    await page.mouse.wheel(0, 300);
+    await expect.poll(fade).toBe('1');
+    // The header stays usable on top of the fade
+    await expect(page.getByRole('link', { name: 'DUANGJAI หน้าแรก' })).toBeInViewport();
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect.poll(fade).toBe('0');
+  }
+  await page.mouse.wheel(0, 300);
+  await page.getByRole('link', { name: 'ตั้งค่า' }).click();
+  await expect(page).toHaveURL(/settings/);
+});
