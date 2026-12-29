@@ -49,8 +49,10 @@ The switches are in `packages/core/src/features.ts`. To work on locked features,
 
 ## Vercel
 
-`vercel.json` holds the whole setup: import the repository, keep the root directory as it is, and
-deploy `main`. No environment variables are needed. Leave `DUANGJAI_FEATURES` unset there, because
+`vercel.json` holds the whole setup: import the repository and deploy `main`. Vercel reads that file
+only from the project's Root Directory, so there are two copies that differ only in `outputDirectory`:
+one in the repository root and one in `apps/web`. Either Root Directory works. Change both together;
+`npm test` checks that they match. No environment variables are needed. Leave `DUANGJAI_FEATURES` unset there, because
 it would open locked features. Build it locally with `npm run build:vercel`.
 
 ## GitHub Pages
