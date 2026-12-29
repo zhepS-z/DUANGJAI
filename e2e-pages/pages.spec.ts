@@ -95,3 +95,12 @@ test('missing files are not answered with the app', async ({ request }, info) =>
   test.skip(info.project.name === 'pages', 'vite preview answers every path with the app; GitHub Pages does not');
   for (const path of ['assets/nope.js', 'cards/nope.svg', 'api/profile']) expect((await request.get(path)).ok(), path).toBe(false);
 });
+
+test('AdSense is set up on Vercel only, and the site works when it is blocked', async ({ page, request }, info) => {
+  await page.goto('settings');
+  const script = page.locator('head script[src*="adsbygoogle.js?client=ca-pub-6929307269767971"]');
+  const onVercel = info.project.name === 'vercel' || page.url().includes('vercel.app');
+  await expect(script).toHaveCount(onVercel ? 1 : 0);
+  await expect(page.getByRole('heading', { name: 'โฆษณาบนเว็บนี้' })).toHaveCount(onVercel ? 1 : 0);
+  if (onVercel) expect(await (await request.get('ads.txt')).text()).toContain('google.com, pub-6929307269767971, DIRECT');
+});
