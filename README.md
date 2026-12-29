@@ -41,6 +41,18 @@ npm start
 Session cookies are `Secure` in production, so serve the site over HTTPS. Behind a reverse proxy,
 set `HOST` as needed and `TRUST_PROXY=true`.
 
+## Release features
+
+V1 is standard tarot. MBTI, What If? and relationship readings are locked and marked Coming Soon.
+The switches are in `packages/core/src/features.ts`. To work on locked features, set
+`DUANGJAI_FEATURES=all` in `.env` and run `npm run dev`.
+
+## Vercel
+
+`vercel.json` holds the whole setup: import the repository, keep the root directory as it is, and
+deploy `main`. No environment variables are needed. Leave `DUANGJAI_FEATURES` unset there, because
+it would open locked features. Build it locally with `npm run build:vercel`.
+
 ## GitHub Pages
 
 Every push to `main` tests the project and publishes a browser-only version to
@@ -56,8 +68,8 @@ Build it locally with `npm run build:pages`.
 | Command | Covers |
 | --- | --- |
 | `npm test` | Tarot data, decks, draw, engine, reading flow rules, arc layout, API |
-| `npm run test:e2e` | Guided flow, journeys, five screen widths and the 3D table. Uses installed Edge or Chrome |
-| `npm run test:pages` | The GitHub Pages build. Run `build:pages` first |
+| `npm run test:e2e` | The release with its locks, then the full version: guided flow, journeys, five screen widths and the 3D table. Uses installed Edge or Chrome |
+| `npm run test:pages` | The GitHub Pages and Vercel builds. Run `build:pages` and `build:vercel` first. `SITE_URL` tests a live site |
 | `npm run typecheck` | Types |
 
 ## More

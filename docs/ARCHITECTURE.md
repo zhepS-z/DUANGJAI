@@ -94,6 +94,32 @@ traditional card meaning and never replace it.
 19. **Quiet by default.** Ambient sound is off until the visitor turns it on. Effects play only
     after a gesture, and the sound button mutes everything at once.
 
+20. **Features are switched in one file.** `packages/core/src/features.ts` says what the public
+    can use. The server and `browserApi.ts` enforce it and answer 403 `feature-locked`. The web app
+    reads the same switches to guard routes and draw the Coming Soon states (`ComingSoon.tsx`).
+    `DUANGJAI_FEATURES` opens locked features for development and tests. It is read when the web app
+    is built and when the server starts, and is not a secret.
+21. **V1 on Vercel is the browser-only build.** It needs no database, API or secrets. Moving the
+    Fastify API to Vercel would need serverless adapters, pooled PostgreSQL and a shared rate
+    limiter, and V1 gains only cross-tab storage from it. The cost is the same as decision 15:
+    history stays in one browser.
+
+## Releases
+
+| Feature | V1 |
+| --- | --- |
+| Standard tarot: both draw modes, six topics, both decks, history, sharing, birth symbolism | Open |
+| MBTI: profiles, comparison, the MBTI view inside readings | Coming Soon |
+| What If? | Coming Soon |
+| Relationship readings | Coming Soon |
+
+Data saved while a feature was open is kept. A saved relationship reading can be deleted but not
+opened, and MBTI text is hidden from older readings.
+
+To release a feature, set it to `true` in `features.ts`. The `full` browser tests already cover it.
+
+`main` is the public release. `development` is the full version for V2.
+
 ## Not in the product
 
 Login, a premium tier, daily tarot and a choice of card count do not exist, so the interface does
