@@ -93,7 +93,7 @@ export class TarotScene {
     canvas.addEventListener('webglcontextlost', this.onLost);
     if (this.reduced) this.animator.timeScale = 0.3;
 
-    this.layout = layoutFor(host.clientWidth / Math.max(host.clientHeight, 1));
+    this.layout = layoutFor(host.clientWidth / Math.max(host.clientHeight, 1), this.options.faces.length);
     this.environment = new Environment(this.scene, this.layout, this.quality, this.reduced);
     this.effects = new Effects(this.glow, this.animator);
     this.halo = new Mesh(new PlaneGeometry(CARD.width * 1.5, CARD.height * 1.28), new MeshBasicMaterial({ map: haloTexture(), transparent: true, depthWrite: false, blending: AdditiveBlending, side: 2 }));
@@ -189,7 +189,7 @@ export class TarotScene {
     this.renderer.setPixelRatio(this.dpr);
     this.renderer.setSize(w, h);
     this.camera.aspect = w / h;
-    const next = layoutFor(w / h);
+    const next = layoutFor(w / h, this.options.faces.length);
     if (next !== this.layout) {
       this.layout = next;
       this.scene.remove(this.environment.group);
@@ -204,10 +204,8 @@ export class TarotScene {
 
   /** Widens the view on aspect ratios between the two layouts so the arc never leaves the frame. */
   private fitFov() {
-    const wide = this.layout.arc.rows === 3;
-    const needed = wide ? 1.62 : 0.5;
     const base = (this.layout.camera.fov * Math.PI) / 360;
-    const fit = Math.atan(Math.tan(base) * Math.max(1, needed / this.camera.aspect));
+    const fit = Math.atan(Math.tan(base) * Math.max(1, this.layout.minAspect / this.camera.aspect));
     this.camera.fov = Math.min((fit * 360) / Math.PI, 68);
     this.camera.updateProjectionMatrix();
   }
@@ -513,7 +511,7 @@ export class TarotScene {
     this.controls.enabled = false;
     const wide = this.camera.aspect > 0.9;
     const distance = wide ? 3.5 : 4.4;
-    const offset = new Vector3(wide ? -0.62 : 0, wide ? 0 : 0.85, -distance).applyQuaternion(this.camera.quaternion);
+    const offset = new Vector3(wide ? -0.62 : 0, wide ? 0 : 0.74, -distance).applyQuaternion(this.camera.quaternion);
     const texture = faceTexture(this.options.faces[faceIndex]!).catch(() => null);
     await this.move(card, { position: this.camera.position.clone().add(offset), base: this.camera.quaternion.clone(), flip: FACE_UP, scale: 1 }, 0.8, { lift: 0.2 });
     const map = await texture;
