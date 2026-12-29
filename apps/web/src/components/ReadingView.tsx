@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { CardImage } from './CardImage.tsx';
+import { Takeaway } from './Takeaway.tsx';
 
 export function RelationshipSections({ analysis }: { analysis: RelationshipAnalysis }) {
   return (
@@ -30,10 +31,6 @@ export function RelationshipSections({ analysis }: { analysis: RelationshipAnaly
     </>
   );
 }
-
-const List = ({ title, items }: { title: string; items: string[] }) => items.length > 0 && (
-  <section><h3>{title}</h3><ul className="lines">{items.map((x) => <li key={x}>{x}</li>)}</ul></section>
-);
 
 export function ReadingView({ reading, actions }: { reading: Reading; actions?: ReactNode }) {
   const [opened, setOpened] = useState(0);
@@ -70,7 +67,7 @@ export function ReadingView({ reading, actions }: { reading: Reading; actions?: 
               <CardImage src={card.artwork.front} title={card.name} reversed={c.orientation === 'reversed'} />
               <div>
                 <p className="muted">{c.position.label}: {c.position.hint}</p>
-                <h3>{card.name} <span className="muted">{card.name_th}{c.orientation === 'reversed' ? ' กลับหัว' : ' หัวตั้ง'}</span></h3>
+                <h3>{card.name} <span className="name-th">({card.name_th})</span> <span className="muted">{c.orientation === 'reversed' ? 'กลับหัว' : 'หัวตั้ง'}</span></h3>
                 <p className="result__main">{c.interpretation}</p>
                 <dl>
                   <dt>สัญลักษณ์ในภาพ</dt><dd>{c.symbolism}</dd>
@@ -83,15 +80,7 @@ export function ReadingView({ reading, actions }: { reading: Reading; actions?: 
         })}
       </section>
       {reading.relationship && <section><h2>เรื่องของคนสองคน</h2><RelationshipSections analysis={reading.relationship} /></section>}
-      <section>
-        <h2>เก็บไปใช้ต่อ</h2>
-        <div className="sections">
-          <List title="ลองทำ" items={reading.guidance} />
-          <List title="ลองถามตัวเอง" items={reading.reflectionQuestions} />
-          <List title="สิ่งที่หนุนคุณ" items={reading.strengths} />
-          <List title="สิ่งที่ควรดูแล" items={reading.challenges} />
-        </div>
-      </section>
+      <Takeaway reading={reading} />
       {reading.birth && (
         <section className="result__birth">
           <h2>{reading.birth.headline}</h2>

@@ -10,6 +10,7 @@ import { ReadingView } from '../components/ReadingView.tsx';
 import { BROWSER_ONLY } from '../services/hosting.ts';
 import { ApiError, errorText } from '../services/api.ts';
 import { deleteReading, getReading, getShared, listReadings, shareReading, stopSharing, type HistoryItem, type StoredReading } from '../services/readings.ts';
+import { takeawayKey, useTakeaway } from '../state/takeaway.ts';
 import type { Reading } from '@duangjai/core';
 
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -84,7 +85,7 @@ export function SavedReadingPage() {
             <AnimatePresence mode="wait">
               {confirming ? (
                 <motion.span key="yes" className="row" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                  <button type="button" className="btn btn--danger" onClick={() => void deleteReading(stored.id).then(() => navigate('/history'), (e) => setMessage(errorText(e)))}>ยืนยันลบ</button>
+                  <button type="button" className="btn btn--danger" onClick={() => void deleteReading(stored.id).then(() => { useTakeaway.getState().forget(takeawayKey(stored.reading)); navigate('/history'); }, (e) => setMessage(errorText(e)))}>ยืนยันลบ</button>
                   <button type="button" className="btn" onClick={() => setConfirming(false)}>ไม่ลบ</button>
                 </motion.span>
               ) : <button key="ask" type="button" className="btn btn--danger" onClick={() => setConfirming(true)}><Trash2 aria-hidden="true" />ลบคำอ่านนี้</button>}
