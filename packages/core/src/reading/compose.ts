@@ -2,6 +2,7 @@ import { birthContext, elementNames, relateElements, validateBirth, type BirthCo
 import { mbtiPerspective } from '../mbti/lens.ts';
 import { getMbti } from '../mbti/profiles.ts';
 import { analyseRelationship } from '../relationship/analysis.ts';
+import { inDeck } from '../tarot/decks.ts';
 import { hasDuplicates } from '../tarot/draw.ts';
 import { getCardById } from '../tarot/repository.ts';
 import { fiveCardSpread, relationshipSpread } from '../tarot/spreads.ts';
@@ -46,12 +47,14 @@ function describeBirth(b: BirthContext): NonNullable<Reading['birth']> {
 const unique = (items: string[]) => [...new Set(items)];
 
 /** Joins the independent modules into one reading. Missing MBTI or birth data simply leaves those parts out. */
-export function composeReading({ topic, cards, person, relationship }: ReadingInput): Reading {
+export function composeReading({ topic, cards, deck = 'full', person, relationship }: ReadingInput): Reading {
   if (cards.length !== 5) throw new Error('A reading needs exactly five cards');
   if (hasDuplicates(cards)) throw new Error('A spread cannot contain the same card twice');
   const spread = relationship ? relationshipSpread : fiveCardSpread;
   const placed = placeCards(cards, spread, relationship ? 'love' : topic);
-  const pattern = analyseSpread(placed);
+  if (!cards.every((x) => inDeck(deck, x.cardId))) throw new Error('A card is not in the chosen deck');
+  // Counting Major Arcana says nothing when the deck holds nothing else
+  const pattern = { ...analyseSpread(placed), ...(deck === 'majors' && { majors: null }) };
   const birth = usableBirth(person);
   const notes = birth ? birthNotes(placed, birth) : new Map<number, string>();
   const mbti = person?.mbti;
@@ -76,7 +79,7 @@ export function composeReading({ topic, cards, person, relationship }: ReadingIn
   const tip = (p: PlacedCard) => themes[p.theme][p.drawn.orientation === 'upright' ? 'advice' : 'caution'];
 
   return {
-    engine: ENGINE, spread: spread.id, topic,
+    engine: ENGINE, spread: spread.id, topic, ...(deck !== 'full' && { deck }),
     summary: summarise(placed, !!relationship),
     cards: readings,
     narrative: narrate(placed, pattern, !!relationship),

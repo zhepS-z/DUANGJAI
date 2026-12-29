@@ -94,6 +94,14 @@ describe('readings', () => {
   });
 });
 
+it('checks cards against the chosen deck', async () => {
+  const post = async (payload: object) => (await visitor()('POST', '/api/interpretations', { topic: 'general', cards, ...payload })).status;
+  expect(await post({ deck: 'full' })).toBe(200);
+  expect(await post({ deck: 'majors' })).toBe(400);
+  expect(await post({ deck: 'nope' })).toBe(400);
+  expect(await post({ deck: 'majors', cards: cards.map((c, i) => ({ ...c, cardId: `unknown-${i}` })) })).toBe(400);
+});
+
 it('explores a What If path', async () => {
   const res = await visitor()('POST', '/api/what-if', { scenario: 'open', a: { mbti: 'INFJ' }, b: { mbti: 'ESTP' }, card: cards[0] });
   expect(res.body.reflection.text).toContain('The Hermit');

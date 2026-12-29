@@ -1,4 +1,4 @@
-import { getAllCards } from './repository.ts';
+import { deckCards, type DeckId } from './decks.ts';
 import type { Orientation } from './types.ts';
 
 export interface DrawnCard { cardId: string; orientation: Orientation }
@@ -13,9 +13,9 @@ export const cryptoRandomInt: RandomInt = (max) => {
   return buffer[0]! % max;
 };
 
-/** Fisher-Yates over the full deck; each card also gets an orientation. */
-export function shuffleDeck(random: RandomInt = cryptoRandomInt): DrawnCard[] {
-  const deck = getAllCards().map<DrawnCard>((c) => ({ cardId: c.id, orientation: random(2) ? 'reversed' : 'upright' }));
+/** Fisher-Yates over the chosen deck; each card also gets an orientation. */
+export function shuffleDeck(random: RandomInt = cryptoRandomInt, deckId: DeckId = 'full'): DrawnCard[] {
+  const deck = deckCards(deckId).map<DrawnCard>((c) => ({ cardId: c.id, orientation: random(2) ? 'reversed' : 'upright' }));
   for (let i = deck.length - 1; i > 0; i--) {
     const j = random(i + 1);
     [deck[i], deck[j]] = [deck[j]!, deck[i]!];

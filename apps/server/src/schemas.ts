@@ -1,4 +1,4 @@
-import { getAllCards, mbtiTypes, scenarioIds, topics, validateBirth, type Topic } from '@duangjai/core';
+import { deckIds, getAllCards, inDeck, mbtiTypes, scenarioIds, topics, validateBirth, type Topic } from '@duangjai/core';
 import { z } from 'zod';
 
 const cardIds = new Set(getAllCards().map((c) => c.id));
@@ -16,13 +16,17 @@ export const profileBody = z.object({ displayName: name.nullable(), birthDate: z
   if (error) ctx.addIssue({ code: 'custom', message: error });
 });
 
-export const readingBody = z.object({
+const readingFields = z.object({
   topic: z.enum(topics.map((t) => t.id) as [Topic, ...Topic[]]),
   cards: z.array(card).length(5).refine((c) => new Set(c.map((x) => x.cardId)).size === c.length, 'duplicate-card'),
+  deck: z.enum(deckIds).optional(),
   person: person.optional(),
   relationship: z.object({ kind: z.enum(['crush', 'interest', 'partner', 'ex']), other: person }).optional(),
 });
-export const saveBody = readingBody.extend({ mode: z.enum(['pick', 'auto', 'love']) }).refine((r) => (r.mode === 'love') === !!r.relationship, 'mode-mismatch');
+type Fields = z.infer<typeof readingFields>;
+const fromDeck = (r: Fields) => r.cards.every((c) => inDeck(r.deck ?? 'full', c.cardId));
+export const readingBody = readingFields.refine(fromDeck, 'card-not-in-deck');
+export const saveBody = readingFields.extend({ mode: z.enum(['pick', 'auto', 'love']) }).refine(fromDeck, 'card-not-in-deck').refine((r) => (r.mode === 'love') === !!r.relationship, 'mode-mismatch');
 export const whatIfBody = z.object({ scenario: z.enum(scenarioIds), a: person, b: person, card });
 export const relationshipBody = z.object({ kind: z.enum(['crush', 'interest', 'partner', 'ex']), a: person, b: person });
 export const idParam = z.object({ id: z.uuid() });

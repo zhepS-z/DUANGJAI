@@ -1,4 +1,4 @@
-import { analyseRelationship, composeReading, exploreScenario, findCard, isMbtiType, redact, topics, validateBirth, type DrawnCard, type Person, type ReadingInput, type RelationshipKind, type ScenarioId } from '@duangjai/core';
+import { analyseRelationship, composeReading, exploreScenario, findCard, inDeck, isMbtiType, redact, topics, validateBirth, type DrawnCard, type Person, type ReadingInput, type RelationshipKind, type ScenarioId } from '@duangjai/core';
 import type { ReadingMode } from '../state/reading.ts';
 import { ApiError } from './api.ts';
 import type { StoredReading } from './readings.ts';
@@ -16,14 +16,16 @@ function write(key: string, value: unknown) {
 const readings = () => read<StoredReading[]>(READINGS, []);
 
 /** The link itself carries the cards and nothing about the people. */
-const toToken = ({ reading }: StoredReading) => [reading.topic, reading.spread === 'relationship' ? 'love' : 'five', ...reading.cards.map((c) => c.cardId + (c.orientation === 'reversed' ? 'r' : 'u'))].join('~');
+const toToken = ({ reading }: StoredReading) => [reading.topic, (reading.spread === 'relationship' ? 'love' : 'five') + (reading.deck === 'majors' ? '-majors' : ''), ...reading.cards.map((c) => c.cardId + (c.orientation === 'reversed' ? 'r' : 'u'))].join('~');
 function fromToken(token: string): ReadingInput {
-  const [topicId, spread, ...parts] = token.split('~');
+  const [topicId, kind = '', ...parts] = token.split('~');
+  const [spread, majors] = kind.split('-');
+  const deck = majors ? 'majors' as const : 'full' as const;
   const topic = topics.find((t) => t.id === topicId)?.id;
   const cards = parts.map((p): DrawnCard => ({ cardId: p.slice(0, -1), orientation: p.endsWith('r') ? 'reversed' : 'upright' }));
-  const valid = topic && cards.length === 5 && new Set(cards.map((c) => c.cardId)).size === 5 && cards.every((c) => findCard(c.cardId));
+  const valid = topic && cards.length === 5 && new Set(cards.map((c) => c.cardId)).size === 5 && cards.every((c) => findCard(c.cardId) && inDeck(deck, c.cardId));
   if (!valid) throw new ApiError(404, 'not-found');
-  return { topic, cards, ...(spread === 'love' && { relationship: { kind: 'interest' as const, other: {} } }) };
+  return { topic, cards, deck, ...(spread === 'love' && { relationship: { kind: 'interest' as const, other: {} } }) };
 }
 
 interface ProfileBody { displayName: string | null; birthDate: string; birthTime: string | null; mbti: string | null }

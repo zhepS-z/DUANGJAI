@@ -1,5 +1,6 @@
 import type { BirthInput } from '../birth/birth.ts';
 import type { MbtiType } from '../mbti/profiles.ts';
+import type { DeckId } from '../tarot/decks.ts';
 import type { DrawnCard } from '../tarot/draw.ts';
 import type { Orientation, ThemeId, Topic } from '../tarot/types.ts';
 import type { RelationshipAnalysis } from '../relationship/analysis.ts';
@@ -9,6 +10,8 @@ export interface Person { name?: string; birth?: BirthInput; mbti?: MbtiType }
 export interface ReadingInput {
   topic: Topic;
   cards: DrawnCard[];
+  /** The deck the cards came from. Full when omitted. */
+  deck?: DeckId;
   person?: Person;
   /** Present only for relationship readings. */
   relationship?: { kind: RelationshipKind; other: Person };
@@ -34,6 +37,8 @@ export interface Reading {
   engine: string;
   spread: 'five-card' | 'relationship';
   topic: Topic;
+  /** Only recorded when it is not the full deck. */
+  deck?: DeckId;
   summary: string;
   cards: CardReading[];
   narrative: string[];

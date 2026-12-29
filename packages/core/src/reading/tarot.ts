@@ -48,7 +48,7 @@ const suitStory: Record<Element, string> = {
 const nameOf = (p: PlacedCard) => `${p.card.name}${p.drawn.orientation === 'reversed' ? ' กลับหัว' : ''}`;
 const label = labelOf;
 
-export interface SpreadPattern { dominant: Element | null; majors: number; reversed: number; repeated: { theme: ThemeId; cards: PlacedCard[] } | null; contrast: string | null; shift: number }
+export interface SpreadPattern { dominant: Element | null; majors: number | null; reversed: number; repeated: { theme: ThemeId; cards: PlacedCard[] } | null; contrast: string | null; shift: number }
 
 export function analyseSpread(placed: PlacedCard[]): SpreadPattern {
   const count = new Map<Element, number>();
@@ -69,7 +69,8 @@ export function analyseSpread(placed: PlacedCard[]): SpreadPattern {
 
 function opening({ majors, reversed, dominant }: SpreadPattern): string {
   const parts: string[] = [];
-  if (majors >= 3) parts.push(`มีไพ่ชุดใหญ่ถึง ${majors} ใบ ตามธรรมเนียมจะอ่านว่าเป็นช่วงที่บทเรียนใหญ่กว่าเรื่องประจำวัน`);
+  if (majors === null) parts.push('คุณเปิดจากไพ่ชุดใหญ่ล้วน คำอ่านนี้จึงพูดถึงบทเรียนและจุดเปลี่ยน มากกว่าเรื่องเล็กน้อยรายวัน');
+  else if (majors >= 3) parts.push(`มีไพ่ชุดใหญ่ถึง ${majors} ใบ ตามธรรมเนียมจะอ่านว่าเป็นช่วงที่บทเรียนใหญ่กว่าเรื่องประจำวัน`);
   else if (majors === 0) parts.push('ไพ่ทั้งห้าเป็นชุดเล็ก เรื่องนี้จึงอยู่ในชีวิตประจำวันและขยับได้ด้วยการกระทำเล็ก ๆ');
   if (dominant) parts.push(suitStory[dominant]);
   if (reversed >= 4) parts.push('ไพ่ส่วนใหญ่กลับหัว พลังจึงหันเข้าข้างในและอาจยังไม่พร้อมแสดงออก');
