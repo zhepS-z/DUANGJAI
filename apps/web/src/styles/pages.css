@@ -42,6 +42,22 @@
 .field input, .field select { width: 100%; background: rgb(8 6 24 / .5); transition: border-color .2s; }
 .field input:hover, .field select:hover, .field input:focus, .field select:focus { border-color: var(--violet); }
 .field input:disabled { opacity: .5; }
+/* iOS gives native date and time controls content-box sizing, so 100% plus padding ran past the field.
+   Dropping the native look restores our box; the stretch width holds even if a browser keeps its own sizing.
+   The system date picker still opens. */
+.field input:is([type='date'], [type='time']) { -webkit-appearance: none; appearance: none; min-width: 0; width: -webkit-fill-available; width: stretch; }
+.field input::-webkit-date-and-time-value { margin: 0; text-align: left; }
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .field input, .field select { height: 46px; }
+}
+/* Phones draw no icon of their own here. Where a browser has one, it stays on top as the tap target. */
+@media (hover: none) and (pointer: coarse) {
+  .field input:is([type='date'], [type='time']) { padding-right: 44px; background-repeat: no-repeat; background-position: right 14px center; background-size: 18px; }
+  .field input[type='date'] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b4accd' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E"); }
+  .field input[type='time'] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b4accd' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E"); }
+  .field input::-webkit-calendar-picker-indicator { position: absolute; right: 0; width: 44px; height: 100%; margin: 0; padding: 0; opacity: 0; }
+  .field input:is([type='date'], [type='time']) { position: relative; }
+}
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 5vw, 56px); margin: 20px 0 8px; }
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 legend { padding: 0; color: var(--ivory); font: 400 1.35rem/1.5 var(--display); }
