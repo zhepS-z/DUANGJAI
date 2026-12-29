@@ -14,6 +14,7 @@
     "artwork": "node packages/artwork/src/generate.ts",
     "build": "npm run typecheck && npm run build -w @duangjai/web",
     "build:pages": "npm run typecheck && npm run build:pages -w @duangjai/web",
+    "build:vercel": "npm run typecheck && npm run build:vercel -w @duangjai/web",
     "start": "npm start -w @duangjai/server",
     "typecheck": "concurrently -g \"tsc -p tsconfig.json\" \"tsc -p tsconfig.node.json\"",
     "test": "vitest run",
