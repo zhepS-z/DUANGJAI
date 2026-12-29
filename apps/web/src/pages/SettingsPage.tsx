@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { sounds } from '../audio/SoundEngine.ts';
 import { BROWSER_ONLY } from '../services/hosting.ts';
 import { errorText } from '../services/api.ts';
+import { features } from '../features.ts';
 import { useProfile } from '../state/profile.ts';
 import { useSettings } from '../state/settings.ts';
 
@@ -23,7 +24,7 @@ export function SettingsPage() {
         <label htmlFor="volume"><strong>ระดับเสียง</strong><span>{settings.muted ? 'ปิดเสียงอยู่' : `${Math.round(settings.volume * 100)}%`}</span></label>
         <input id="volume" type="range" min="0" max="1" step="0.05" value={settings.muted ? 0 : settings.volume} onChange={(e) => settings.set({ volume: Number(e.target.value), muted: false })} onPointerUp={() => { sounds.unlock(); sounds.play('reveal'); }} />
       </div>
-      {toggles.map(([key, label, hint]) => (
+      {toggles.filter(([key]) => key !== 'useMbti' || features.mbti).map(([key, label, hint]) => (
         <label key={key} className="setting">
           <span><strong>{label}</strong><span>{hint}</span></span>
           <input type="checkbox" role="switch" checked={settings[key]} onChange={(e) => settings.set({ [key]: e.target.checked })} />

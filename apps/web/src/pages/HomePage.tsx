@@ -3,6 +3,8 @@ import { motion } from 'motion/react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { CardImage } from '../components/CardImage.tsx';
+import { ComingSoonShelf } from '../components/ComingSoon.tsx';
+import { features } from '../features.ts';
 
 const fan = [
   ['major-18', 'The Moon'],
@@ -26,7 +28,7 @@ export function HomePage() {
       <section className="hero">
         <div className="hero__copy">
           <h1>เปิดไพ่<br />แล้วฟังใจตัวเอง</h1>
-          <p className="lead">โต๊ะไพ่ทาโรต์สามมิติครบ 78 ใบ คำอ่านเชื่อมไพ่ทั้งห้าเป็นเรื่องเดียว และปรับตาม MBTI กับวันเกิดของคุณ</p>
+          <p className="lead">โต๊ะไพ่ทาโรต์สามมิติครบ 78 ใบ คำอ่านเชื่อมไพ่ทั้งห้าเป็นเรื่องเดียว และปรับตาม{features.mbti && ' MBTI กับ'}วันเกิดของคุณ</p>
           <div className="row">
             <Link className="btn btn--primary" to="/reading"><Sparkles aria-hidden="true" />เริ่มเปิดไพ่</Link>
             <Link className="btn" to="/deck"><Layers aria-hidden="true" />ดูทั้งสำรับ</Link>
@@ -48,7 +50,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="band split">
+      {features.mbti && <section className="band split">
         <CardImage className="split__card" src="/cards/major-09.svg" title="The Hermit" />
         <div>
           <h2>ไพ่ใบเดียวกัน<br />คนละคำอ่าน</h2>
@@ -61,9 +63,9 @@ export function HomePage() {
           <motion.blockquote key={type} className="quote" aria-live="polite" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }}>{lenses[type]}</motion.blockquote>
           <Link className="btn" to="/mbti"><Brain aria-hidden="true" />ดู MBTI ทั้ง 16 แบบ</Link>
         </div>
-      </section>
+      </section>}
 
-      <section className="band paths">
+      {features.whatIf && <section className="band paths">
         <svg viewBox="0 0 1100 260" aria-hidden="true">
           <motion.path d="M0 130H300C440 130 470 40 620 40H1100" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.6 }} />
           <motion.path d="M0 130H300C440 130 470 220 620 220H1100" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.6, delay: 0.2 }} />
@@ -74,7 +76,8 @@ export function HomePage() {
           <p>ถ้าคุยกันตรงกว่านี้ ถ้าเป็นเพื่อนกันต่อ ถ้าลองอีกครั้ง สำรวจหกเส้นทางสมมติของคนสองคน ว่าอะไรอาจดีขึ้น และอะไรที่ยังต้องระวัง</p>
           <Link className="btn" to="/what-if"><Split aria-hidden="true" />ลองจินตนาการ</Link>
         </div>
-      </section>
+      </section>}
+      <ComingSoonShelf />
     </>
   );
 }

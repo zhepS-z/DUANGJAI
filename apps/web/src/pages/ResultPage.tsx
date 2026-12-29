@@ -6,6 +6,7 @@ import { Loading } from '../components/Loading.tsx';
 import { ReadingView } from '../components/ReadingView.tsx';
 import { errorText } from '../services/api.ts';
 import { interpret, saveReading, shareReading, toPerson } from '../services/readings.ts';
+import { features } from '../features.ts';
 import { useProfile } from '../state/profile.ts';
 import { useReading } from '../state/reading.ts';
 import { useSettings } from '../state/settings.ts';
@@ -65,7 +66,7 @@ export function ResultPage() {
         actions={
           <div className="result__actions">
             <button type="button" className="btn btn--primary" disabled={busy || !!savedId} onClick={() => void act(async () => { await save(); return 'บันทึกแล้ว ดูย้อนหลังได้ในหน้าบันทึก'; })}>{savedId ? <Check aria-hidden="true" /> : <Bookmark aria-hidden="true" />}{savedId ? 'บันทึกแล้ว' : 'บันทึกคำอ่าน'}</button>
-            <button type="button" className="btn" disabled={busy} onClick={() => void act(async () => ({ copied: 'คัดลอกลิงก์แล้ว ลิงก์นี้ไม่แสดงชื่อ วันเกิด MBTI หรือข้อมูลของอีกฝ่าย', shared: 'แชร์แล้ว', cancelled: '' })[await shareReading(await save())])}><Share2 aria-hidden="true" />แชร์ลิงก์</button>
+            <button type="button" className="btn" disabled={busy} onClick={() => void act(async () => ({ copied: features.mbti || features.relationship ? 'คัดลอกลิงก์แล้ว ลิงก์นี้ไม่แสดงชื่อ วันเกิด MBTI หรือข้อมูลของอีกฝ่าย' : 'คัดลอกลิงก์แล้ว ลิงก์นี้ไม่แสดงชื่อหรือวันเกิดของคุณ', shared: 'แชร์แล้ว', cancelled: '' })[await shareReading(await save())])}><Share2 aria-hidden="true" />แชร์ลิงก์</button>
             <Link className="btn" to="/reading"><RotateCcw aria-hidden="true" />เปิดไพ่ใหม่</Link>
             <p role="status">{message}</p>
           </div>

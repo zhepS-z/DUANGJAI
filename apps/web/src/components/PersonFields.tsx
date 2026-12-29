@@ -1,5 +1,6 @@
 import { getAllMbti, mbtiGroups, type MbtiProfile } from '@duangjai/core';
 import { useId } from 'react';
+import { features } from '../features.ts';
 import type { PersonDraft } from '../state/reading.ts';
 
 export function MbtiSelect({ value, onChange, label = 'MBTI', optional = true }: { value: string; onChange(v: string): void; label?: string; optional?: boolean }) {
@@ -32,7 +33,7 @@ export function PersonFields({ value, onChange, requireDate = false, nameLabel =
         <label htmlFor={`${id}n`}>{nameLabel}<small>ไม่บังคับ</small></label>
         <input id={`${id}n`} value={value.name} maxLength={40} autoComplete="off" onChange={(e) => set({ name: e.target.value })} />
       </div>
-      <MbtiSelect value={value.mbti} onChange={(mbti) => set({ mbti })} />
+      {features.mbti && <MbtiSelect value={value.mbti} onChange={(mbti) => set({ mbti })} />}
       <div className="field">
         <label htmlFor={`${id}d`}>วันเกิด (ค.ศ.){!requireDate && <small>ไม่บังคับ</small>}</label>
         <input id={`${id}d`} type="date" min={`${now.getFullYear() - 119}-01-01`} max={today} required={requireDate} value={value.birthDate} onChange={(e) => set({ birthDate: e.target.value, ...(!e.target.value && { birthTime: '' }) })} />

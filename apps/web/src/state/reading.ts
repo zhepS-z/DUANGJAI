@@ -1,6 +1,7 @@
-import type { DeckId, DrawnCard, Topic } from '@duangjai/core';
+import type { DeckId, DrawnCard, Features, Topic } from '@duangjai/core';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { features } from '../features.ts';
 
 export type ReadingMode = 'pick' | 'auto' | 'love';
 export const relationshipTypes = [
@@ -45,6 +46,9 @@ export function applyChoices(s: Session, patch: Partial<Choices>): Partial<Sessi
   return changed ? { ...patch, cards: [], savedId: null } : patch;
 }
 
+/** Drops a stored answer whose feature is locked, so an old tab cannot reopen it. */
+export const openAnswers = (s: Session, open: Features): Session => (s.mode === 'love' && !open.relationship ? { ...s, ...applyChoices(s, { mode: null }) } : s);
+
 interface ReadingState extends Session {
   choose(patch: Partial<Choices>): void;
   set(values: Partial<Session>): void;
@@ -56,6 +60,7 @@ export const useReading = create<ReadingState>()(
   persist((set) => ({ ...emptySession, set, choose: (patch) => set((s) => applyChoices(s, patch)), reset: () => set(emptySession) }), {
     name: 'duangjai-reading',
     storage: createJSONStorage(() => sessionStorage),
+    merge: (stored, now) => ({ ...now, ...openAnswers({ ...now, ...(stored as Partial<Session>) }, features) }),
     partialize: ({ set: _, choose: _c, reset: _r, ...rest }) => rest,
   }),
 );

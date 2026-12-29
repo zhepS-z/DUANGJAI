@@ -2,6 +2,7 @@ import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { lazy, Suspense, useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
 import { ClickSparks } from './components/ClickSparks.tsx';
+import { ComingSoonDialog, FeatureGate } from './components/ComingSoon.tsx';
 import { Layout } from './components/Layout.tsx';
 import { Loading } from './components/Loading.tsx';
 import { HomePage } from './pages/HomePage.tsx';
@@ -29,6 +30,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <ClickSparks />
+      <ComingSoonDialog />
       <Layout>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -44,16 +46,16 @@ export function App() {
                 <Route path="/deck" element={<DeckPage />} />
                 <Route path="/reading/table" element={<TablePage />} />
                 <Route path="/reading" element={<ReadingPage />} />
-                <Route path="/reading/love" element={<LoveRedirect />} />
+                <Route path="/reading/love" element={<FeatureGate feature="relationship"><LoveRedirect /></FeatureGate>} />
                 <Route path="/result" element={<ResultPage />} />
                 <Route path="/history" element={<HistoryPage />} />
                 <Route path="/history/:id" element={<SavedReadingPage />} />
                 <Route path="/share/:token" element={<SharedPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/settings" element={<SettingsPage />} />
-                <Route path="/mbti" element={<MbtiPage />} />
-                <Route path="/mbti/:type" element={<MbtiTypePage />} />
-                <Route path="/what-if" element={<WhatIfPage />} />
+                <Route path="/mbti" element={<FeatureGate feature="mbti"><MbtiPage /></FeatureGate>} />
+                <Route path="/mbti/:type" element={<FeatureGate feature="mbti"><MbtiTypePage /></FeatureGate>} />
+                <Route path="/what-if" element={<FeatureGate feature="whatIf"><WhatIfPage /></FeatureGate>} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>

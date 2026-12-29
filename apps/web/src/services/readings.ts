@@ -1,4 +1,5 @@
-import { analyseRelationship, composeReading, exploreScenario, isMbtiType, type DrawnCard, type Person, type Reading, type ReadingInput, type RelationshipAnalysis, type RelationshipKind, type ScenarioId, type Topic, type WhatIfResult } from '@duangjai/core';
+import { allowedInput, analyseRelationship, composeReading, exploreScenario, isMbtiType, type DrawnCard, type Person, type Reading, type ReadingInput, type RelationshipAnalysis, type RelationshipKind, type ScenarioId, type Topic, type WhatIfResult } from '@duangjai/core';
+import { features } from '../features.ts';
 import type { PersonDraft, ReadingMode } from '../state/reading.ts';
 import { api, ApiError } from './api.ts';
 import { asset } from './hosting.ts';
@@ -24,11 +25,14 @@ async function withLocal<T>(remote: Promise<T>, local: () => T): Promise<{ value
   }
 }
 
-export const interpret = (input: ReadingInput) => withLocal<Reading>(api('POST', '/interpretations', input), () => composeReading(input));
+export const interpret = (wanted: ReadingInput) => {
+  const input = allowedInput(wanted, features);
+  return withLocal<Reading>(api('POST', '/interpretations', input), () => composeReading(input));
+};
 export const analyse = (kind: RelationshipKind, a: Person, b: Person) => withLocal<RelationshipAnalysis>(api('POST', '/relationships/analysis', { kind, a, b }), () => analyseRelationship(a, b, kind));
 export const whatIf = (scenario: ScenarioId, a: Person, b: Person, card: DrawnCard) => withLocal<WhatIfResult>(api('POST', '/what-if', { scenario, a, b, card }), () => exploreScenario(scenario, a, b, card));
 
-export const saveReading = async (mode: ReadingMode, input: ReadingInput) => (await api<{ id: string }>('POST', '/readings', { mode, ...input })).id;
+export const saveReading = async (mode: ReadingMode, input: ReadingInput) => (await api<{ id: string }>('POST', '/readings', { mode, ...allowedInput(input, features) })).id;
 export const listReadings = (before?: string) => api<{ items: HistoryItem[]; next: string | null }>('GET', `/readings${before ? `?before=${before}` : ''}`);
 export const getReading = (id: string) => api<StoredReading>('GET', `/readings/${encodeURIComponent(id)}`);
 export const deleteReading = (id: string) => api<void>('DELETE', `/readings/${id}`);

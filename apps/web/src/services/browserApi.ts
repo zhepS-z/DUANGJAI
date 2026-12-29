@@ -1,4 +1,5 @@
-import { analyseRelationship, composeReading, exploreScenario, findCard, inDeck, isMbtiType, redact, topics, validateBirth, type DrawnCard, type Person, type ReadingInput, type RelationshipKind, type ScenarioId } from '@duangjai/core';
+import { allowedInput, analyseRelationship, composeReading, exploreScenario, findCard, inDeck, isMbtiType, redact, topics, validateBirth, withoutMbti, type DrawnCard, type FeatureId, type Person, type ReadingInput, type RelationshipKind, type ScenarioId } from '@duangjai/core';
+import { features } from '../features.ts';
 import type { ReadingMode } from '../state/reading.ts';
 import { ApiError } from './api.ts';
 import type { StoredReading } from './readings.ts';
@@ -12,6 +13,16 @@ function read<T>(key: string, fallback: T): T {
 }
 function write(key: string, value: unknown) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { throw new ApiError(413, 'storage-full'); }
+}
+const need = (feature: FeatureId) => { if (!features[feature]) throw new ApiError(403, 'feature-locked'); };
+function compose(input: ReadingInput) {
+  if (input.relationship) need('relationship');
+  return composeReading(allowedInput(input, features));
+}
+/** Readings saved while more was open stay stored, but only their open parts are shown. */
+function visible(stored: StoredReading): StoredReading {
+  if (stored.reading.spread === 'relationship') need('relationship');
+  return features.mbti ? stored : { ...stored, reading: withoutMbti(stored.reading) };
 }
 const readings = () => read<StoredReading[]>(READINGS, []);
 
@@ -41,10 +52,10 @@ export function browserApi(method: string, path: string, body?: unknown): unknow
       return { profile: p };
     }
     case 'DELETE profile': localStorage.removeItem(PROFILE); localStorage.removeItem(READINGS); return undefined;
-    case 'POST interpretations': return composeReading(body as ReadingInput);
-    case 'POST relationships': { const { kind, a, b } = body as { kind: RelationshipKind; a: Person; b: Person }; return analyseRelationship(a, b, kind); }
-    case 'POST what-if': { const { scenario, a, b, card } = body as { scenario: ScenarioId; a: Person; b: Person; card: DrawnCard }; return exploreScenario(scenario, a, b, card); }
-    case 'GET shared': return { createdAt: '', reading: redact(composeReading(fromToken(decodeURIComponent(id ?? '')))) };
+    case 'POST interpretations': return compose(body as ReadingInput);
+    case 'POST relationships': { need('relationship'); const { kind, a, b } = body as { kind: RelationshipKind; a: Person; b: Person }; return analyseRelationship(a, b, kind); }
+    case 'POST what-if': { need('whatIf'); const { scenario, a, b, card } = body as { scenario: ScenarioId; a: Person; b: Person; card: DrawnCard }; return exploreScenario(scenario, a, b, card); }
+    case 'GET shared': return { createdAt: '', reading: redact(compose(fromToken(decodeURIComponent(id ?? '')))) };
   }
   if (resource !== 'readings') throw new ApiError(404, 'not-found');
   if (method === 'GET' && !id) {
@@ -53,14 +64,14 @@ export function browserApi(method: string, path: string, body?: unknown): unknow
   if (method === 'POST' && !id) {
     const { mode, ...input } = body as ReadingInput & { mode: ReadingMode };
     // Like the server, this keeps the finished reading and not the other person's birth date
-    const stored: StoredReading = { id: crypto.randomUUID(), mode, createdAt: new Date().toISOString(), shareToken: null, reading: composeReading(input) };
+    const stored: StoredReading = { id: crypto.randomUUID(), mode, createdAt: new Date().toISOString(), shareToken: null, reading: compose(input) };
     write(READINGS, [stored, ...readings()]);
     return { id: stored.id };
   }
   const found = readings().find((r) => r.id === id);
   if (!found) throw new ApiError(404, 'not-found');
-  if (method === 'POST' && action === 'share') return { token: toToken(found) };
+  if (method === 'POST' && action === 'share') return { token: toToken(visible(found)) };
   if (method === 'DELETE' && !action) { write(READINGS, readings().filter((r) => r.id !== id)); return undefined; }
-  if (method === 'GET') return found;
+  if (method === 'GET') return visible(found);
   throw new ApiError(404, 'not-found');
 }

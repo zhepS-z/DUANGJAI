@@ -24,6 +24,7 @@ export async function api<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: st
 
 export const errorText = (error: unknown) => {
   if (!(error instanceof ApiError)) return 'เกิดข้อผิดพลาด ลองอีกครั้ง';
+  if (error.code === 'feature-locked') return 'ส่วนนี้ยังไม่เปิดให้ใช้ รอติดตามได้เลย';
   if (error.status === 404) return 'ไม่พบข้อมูลนี้ อาจถูกลบไปแล้ว';
   if (error.code === 'storage-full') return 'พื้นที่เก็บข้อมูลของเบราว์เซอร์เต็ม ลบคำอ่านเก่าบางส่วนแล้วลองใหม่';
   if (error.status === 429) return 'ส่งคำขอถี่เกินไป รอสักครู่แล้วลองใหม่';

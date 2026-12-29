@@ -1,4 +1,4 @@
-import { deckCards, topics, type DeckId, type Topic } from '@duangjai/core';
+import { deckCards, topics, type DeckId, type FeatureId, type Topic } from '@duangjai/core';
 import { ArrowLeft, ArrowRight, Briefcase, ChevronDown, Coins, Compass, Hand, Heart, HeartCrack, HeartHandshake, Layers, MessageCircle, Shuffle, Sprout, Sun, UserRound, type LucideIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
@@ -6,14 +6,16 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { BubbleGroup } from '../components/glass/BubbleGroup.tsx';
 import { GlassChip, GlassIconButton, GlassPanel, GlassSelectionCard } from '../components/glass/Glass.tsx';
 import { CardImage } from '../components/CardImage.tsx';
+import { ComingSoonBadge, ComingSoonPage, showComingSoon } from '../components/ComingSoon.tsx';
+import { features } from '../features.ts';
 import { PersonFields } from '../components/PersonFields.tsx';
 import { useProfile } from '../state/profile.ts';
 import { emptyPerson, isReady, reachableStep, relationshipTypes, useReading, type Choices, type ReadingMode, type RelationshipType, type Step } from '../state/reading.ts';
 
-const modes: { id: ReadingMode; icon: LucideIcon; title: string; note: string }[] = [
+const modes: { id: ReadingMode; icon: LucideIcon; title: string; note: string; feature?: FeatureId }[] = [
   { id: 'pick', icon: Hand, title: 'เลือกไพ่เอง', note: 'หยิบไพ่จากสำรับด้วยมือคุณ' },
   { id: 'auto', icon: Shuffle, title: 'สุ่มไพ่ให้ฉัน', note: 'สำรับสับและเปิดไพ่ให้เอง' },
-  { id: 'love', icon: Heart, title: 'ไพ่ความสัมพันธ์', note: 'เรื่องของคุณกับใครอีกคน' },
+  { id: 'love', icon: Heart, title: 'ไพ่ความสัมพันธ์', note: 'เรื่องของคุณกับใครอีกคน', feature: 'relationship' },
 ];
 const topicIcons: Record<Topic, LucideIcon> = { general: Sun, love: Heart, career: Briefcase, finance: Coins, growth: Sprout, direction: Compass };
 const relationships: Record<RelationshipType, { icon: LucideIcon; question: string }> = {
@@ -26,6 +28,7 @@ const decks: { id: DeckId; title: string; note: string; art: [string, string, st
   { id: 'full', title: 'ไพ่เต็มสำรับ', note: `${deckCards('full').length} ใบ เล่าทั้งเรื่องใหญ่และเรื่องรายวัน`, art: ['cups-02', 'major-17', 'wands-01'] },
   { id: 'majors', title: 'ไพ่ชุดใหญ่', note: `${deckCards('majors').length} ใบ เน้นบทเรียนและจุดเปลี่ยน`, art: ['major-18', 'major-19', 'major-10'] },
 ];
+const isLocked = (m?: { feature?: FeatureId }) => !!m?.feature && !features[m.feature];
 /** Long enough to see the answer light up, short enough not to wait. */
 const ADVANCE = 240;
 
@@ -33,7 +36,8 @@ export function ReadingPage() {
   const [params, setParams] = useSearchParams();
   const session = useReading();
   const { choose } = session;
-  const linked = modes.find((m) => m.id === params.get('mode'))?.id;
+  const asked = modes.find((m) => m.id === params.get('mode'));
+  const linked = isLocked(asked) ? undefined : asked?.id;
   const step = reachableStep(params.get('step'), session);
   const timer = useRef(0);
   const moved = useRef(false);
@@ -41,6 +45,7 @@ export function ReadingPage() {
   // A link may answer the first question already
   useEffect(() => { if (linked) { choose({ mode: linked }); setParams({ step: 'topic' }, { replace: true }); } }, [linked, choose, setParams]);
   useEffect(() => () => clearTimeout(timer.current), []);
+  if (isLocked(asked)) return <ComingSoonPage feature={asked!.feature!} />;
   if (linked) return null;
 
   const go = (next: Step) => { clearTimeout(timer.current); moved.current = true; setParams(next === 'mode' ? {} : { step: next }); };
@@ -70,7 +75,7 @@ export function ReadingPage() {
         {step === 'mode' && (
           <StepPanel key="mode" title="อยากเปิดไพ่แบบไหน" focus={moved.current}>
             <BubbleGroup className="options options--3" role="group" aria-label="วิธีเปิดไพ่">
-              {modes.map((m) => <GlassSelectionCard key={m.id} icon={m.icon} title={m.title} note={m.note} selected={session.mode === m.id} onSelect={() => answer({ mode: m.id }, 'topic')} />)}
+              {modes.map((m) => <GlassSelectionCard key={m.id} icon={m.icon} title={m.title} note={m.note} selected={session.mode === m.id} {...(isLocked(m) && { badge: <ComingSoonBadge /> })} onSelect={() => (isLocked(m) ? showComingSoon(m.feature!) : answer({ mode: m.id }, 'topic'))} />)}
             </BubbleGroup>
           </StepPanel>
         )}
@@ -112,7 +117,7 @@ function Setup({ love }: { love: boolean }) {
   const [details, setDetails] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const navigate = useNavigate();
-  const known = [profile?.mbti, profile && 'วันเกิด'].filter(Boolean).join(' และ');
+  const known = [features.mbti && profile?.mbti, profile && 'วันเกิด'].filter(Boolean).join(' และ');
 
   const start = (e: FormEvent) => {
     e.preventDefault();
@@ -134,7 +139,7 @@ function Setup({ love }: { love: boolean }) {
       {love ? (
         <div className="extra">
           <button type="button" className="extra__toggle" aria-expanded={details} onClick={toggle}>
-            <UserRound aria-hidden="true" /><span>เพิ่ม MBTI หรือวันเกิดของสองคน <small>ไม่บังคับ</small></span><ChevronDown aria-hidden="true" />
+            <UserRound aria-hidden="true" /><span>เพิ่ม{features.mbti && ' MBTI หรือ'}วันเกิดของสองคน <small>ไม่บังคับ</small></span><ChevronDown aria-hidden="true" />
           </button>
           {details && (
             <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
@@ -148,7 +153,7 @@ function Setup({ love }: { love: boolean }) {
         </div>
       ) : status !== 'loading' && (
         <Link className="extra__toggle" to="/profile?next=reading">
-          <UserRound aria-hidden="true" /><span>{profile ? `คำอ่านจะใช้ ${known} ของคุณ` : <>เพิ่มวันเกิดและ MBTI ให้คำอ่านเป็นของคุณ <small>ไม่บังคับ</small></>}</span><ArrowRight aria-hidden="true" />
+          <UserRound aria-hidden="true" /><span>{profile ? `คำอ่านจะใช้ ${known} ของคุณ` : <>เพิ่มวันเกิด{features.mbti && 'และ MBTI '}ให้คำอ่านเป็นของคุณ <small>ไม่บังคับ</small></>}</span><ArrowRight aria-hidden="true" />
         </Link>
       )}
       <AnimatePresence>

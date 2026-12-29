@@ -4,14 +4,17 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { CardImage } from '../components/CardImage.tsx';
+import { ComingSoonPage } from '../components/ComingSoon.tsx';
 import { Loading } from '../components/Loading.tsx';
 import { ReadingView } from '../components/ReadingView.tsx';
 import { BROWSER_ONLY } from '../services/hosting.ts';
-import { errorText } from '../services/api.ts';
+import { ApiError, errorText } from '../services/api.ts';
 import { deleteReading, getReading, getShared, listReadings, shareReading, stopSharing, type HistoryItem, type StoredReading } from '../services/readings.ts';
 import type { Reading } from '@duangjai/core';
 
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+const isLocked = (e: unknown) => e instanceof ApiError && e.code === 'feature-locked';
 
 const Failed = ({ error }: { error: string }) => (
   <section className="page page--narrow center"><h1>เปิดหน้านี้ไม่ได้</h1><p className="lead">{error}</p><Link className="btn" to="/reading">ไปเปิดไพ่</Link></section>
@@ -51,10 +54,23 @@ export function SavedReadingPage() {
   const [stored, setStored] = useState<StoredReading | null>(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [locked, setLocked] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const navigate = useNavigate();
-  useEffect(() => { getReading(id!).then(setStored, (e) => setError(errorText(e))); }, [id]);
+  useEffect(() => { getReading(id!).then(setStored, (e) => (isLocked(e) ? setLocked(true) : setError(errorText(e)))); }, [id]);
   if (error) return <Failed error={error} />;
+  if (locked) {
+    return (
+      <ComingSoonPage feature="relationship">
+        <p>คำอ่านนี้ยังเก็บไว้ให้ และจะเปิดอ่านได้อีกครั้งเมื่อส่วนนี้พร้อม</p>
+        <div className="row">
+          <Link className="btn btn--primary" to="/history">กลับไปที่บันทึก</Link>
+          <button type="button" className="btn btn--danger" onClick={() => (confirming ? void deleteReading(id!).then(() => navigate('/history'), (e) => setMessage(errorText(e))) : setConfirming(true))}><Trash2 aria-hidden="true" />{confirming ? 'ยืนยันลบ' : 'ลบคำอ่านนี้'}</button>
+        </div>
+        <p role="status">{message}</p>
+      </ComingSoonPage>
+    );
+  }
   if (!stored) return <Loading label="กำลังเปิดบันทึก" />;
   const attempt = (work: Promise<string>) => void work.then(setMessage, (e) => setMessage(errorText(e)));
   return (
@@ -85,7 +101,9 @@ export function SharedPage() {
   const { token } = useParams();
   const [reading, setReading] = useState<Reading | null>(null);
   const [error, setError] = useState('');
-  useEffect(() => { getShared(token!).then((r) => setReading(r.reading), (e) => setError(errorText(e))); }, [token]);
+  const [locked, setLocked] = useState(false);
+  useEffect(() => { getShared(token!).then((r) => setReading(r.reading), (e) => (isLocked(e) ? setLocked(true) : setError(errorText(e)))); }, [token]);
+  if (locked) return <ComingSoonPage feature="relationship" />;
   if (error) return <Failed error={error} />;
   if (!reading) return <Loading label="กำลังเปิดคำอ่าน" />;
   return <div className="page"><ReadingView reading={reading} actions={<div className="result__actions"><Link className="btn btn--primary" to="/reading">เปิดไพ่ของคุณเอง</Link></div>} /></div>;
