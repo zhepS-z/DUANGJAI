@@ -4,7 +4,7 @@ import { getMbti } from '../mbti/profiles.ts';
 import { analyseRelationship } from '../relationship/analysis.ts';
 import { inDeck } from '../tarot/decks.ts';
 import { hasDuplicates } from '../tarot/draw.ts';
-import { getCardById } from '../tarot/repository.ts';
+import { cardName, getCardById } from '../tarot/repository.ts';
 import { fiveCardSpread, relationshipSpread } from '../tarot/spreads.ts';
 import { analyseSpread, interpretCard, nameOf, narrate, placeCards, summarise, type PlacedCard } from './tarot.ts';
 import { themes } from './themes.ts';
@@ -38,7 +38,7 @@ function describeBirth(b: BirthContext): NonNullable<Reading['birth']> {
   const card = getCardById(b.birthCardId);
   return {
     headline: `ราศี${b.sign.name} ธาตุ${elementNames[b.sign.element]} เกิดวัน${b.weekday.name}`,
-    detail: `ตามธรรมเนียม ราศี${b.sign.name}โยงกับ${b.sign.quality} และคนเกิดวัน${b.weekday.name}โยงกับ${b.weekday.quality} ไพ่ประจำวันเกิดคือ ${card.name} ซึ่งมีแก่นเรื่อง${card.associated_themes.map((t) => themes[t].label).join('และ')}`,
+    detail: `ตามธรรมเนียม ราศี${b.sign.name}โยงกับ${b.sign.quality} และคนเกิดวัน${b.weekday.name}โยงกับ${b.weekday.quality} ไพ่ประจำวันเกิดคือ ${cardName(card)} ที่พูดถึง${card.associated_themes.map((t) => themes[t].label).join('และ')}`,
     timeNote: b.time ? `เวลาเกิด${b.time.part}เป็นสัญลักษณ์ของ${b.time.quality}${b.weekday.adjusted ? ' และเพราะเกิดก่อน 06.00 น. จึงนับวันตามธรรมเนียมไทยเป็นวันก่อนหน้า' : ''}` : null,
     birthCardId: b.birthCardId,
   };

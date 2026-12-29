@@ -1,4 +1,4 @@
-import { compareMbti, comparisonHeadline, drawCards, getAllMbti, getCardById, getMbti, isMbtiType, mbtiGroups, mbtiPerspective, type DrawnCard, type MbtiProfile, type MbtiType } from '@duangjai/core';
+import { cardName, compareMbti, comparisonHeadline, drawCards, getAllMbti, getCardById, getMbti, isMbtiType, mbtiGroups, mbtiPerspective, type DrawnCard, type MbtiProfile, type MbtiType } from '@duangjai/core';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
@@ -76,17 +76,17 @@ export function MbtiTypePage() {
           <motion.blockquote key={card.id} className="quote type__quote" aria-live="polite" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             {drawn ? mbtiPerspective(p.type, card.associated_themes[0]!, 'present', 0) : p.card.why}
           </motion.blockquote>
-          {drawn && <p className="muted">{card.name}{drawn.orientation === 'reversed' && ' กลับหัว'}: {card[drawn.orientation].personal_growth}</p>}
+          {drawn && <p className="muted">{cardName(card)}{drawn.orientation === 'reversed' && ' กลับหัว'}: {card[drawn.orientation].personal_growth}</p>}
         </div>
       </div>
       <div className="type__detail">
         <div className="tabs" role="group" aria-label="หัวข้อ">{tabs.map((t) => <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}>{t}</button>)}</div>
         <AnimatePresence mode="wait">
           <motion.dl key={tab} initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -18 }} transition={{ duration: 0.2 }}>
-            {tab === 'ความรัก' && <><dt>ในความสัมพันธ์</dt><dd>{p.relationship}</dd><dt>เรื่องอารมณ์</dt><dd>{p.emotional}</dd><dt>การสื่อสาร</dt><dd>{p.communication}</dd><dt>{signature.name} กับความรัก</dt><dd>{signature.upright.love}</dd></>}
-            {tab === 'การงาน' && <><dt>งานที่มักเข้ากัน</dt><dd>{p.career}</dd><dt>เมื่อเครียด</dt><dd>{p.stress}</dd><dt>{signature.name} กับการงาน</dt><dd>{signature.upright.career}</dd></>}
-            {tab === 'จุดแข็งและจุดอ่อน' && <><dt>จุดแข็ง</dt><dd>{p.strengths.join(', ')}</dd><dt>จุดที่อาจสะดุด</dt><dd>{p.weaknesses.join(', ')}</dd><dt>{signature.name} กลับหัวเตือนว่า</dt><dd>{signature.reversed.general}</dd></>}
-            {tab === 'การเติบโต' && <><dt>ทางที่ช่วยให้โต</dt><dd>{p.growth}</dd><dt>ก้าวเล็กที่น่าลอง</dt><dd>{p.facets.step}</dd><dt>{signature.name} กับการเติบโต</dt><dd>{signature.upright.personal_growth}</dd></>}
+            {tab === 'ความรัก' && <><dt>ในความสัมพันธ์</dt><dd>{p.relationship}</dd><dt>เรื่องอารมณ์</dt><dd>{p.emotional}</dd><dt>การสื่อสาร</dt><dd>{p.communication}</dd><dt>{cardName(signature)} กับความรัก</dt><dd>{signature.upright.love}</dd></>}
+            {tab === 'การงาน' && <><dt>งานที่มักเข้ากัน</dt><dd>{p.career}</dd><dt>เมื่อเครียด</dt><dd>{p.stress}</dd><dt>{cardName(signature)} กับการงาน</dt><dd>{signature.upright.career}</dd></>}
+            {tab === 'จุดแข็งและจุดอ่อน' && <><dt>จุดแข็ง</dt><dd>{p.strengths.join(', ')}</dd><dt>จุดที่อาจสะดุด</dt><dd>{p.weaknesses.join(', ')}</dd><dt>{cardName(signature)} กลับหัวเตือนว่า</dt><dd>{signature.reversed.general}</dd></>}
+            {tab === 'การเติบโต' && <><dt>ทางที่ช่วยให้โต</dt><dd>{p.growth}</dd><dt>ก้าวเล็กที่น่าลอง</dt><dd>{p.facets.step}</dd><dt>{cardName(signature)} กับการเติบโต</dt><dd>{signature.upright.personal_growth}</dd></>}
           </motion.dl>
         </AnimatePresence>
       </div>

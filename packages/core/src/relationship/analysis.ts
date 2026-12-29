@@ -1,7 +1,7 @@
 import { birthContext, elementNames, relateElements, validateBirth } from '../birth/birth.ts';
 import { compareMbti, comparisonHeadline } from '../mbti/compare.ts';
 import { getMbti } from '../mbti/profiles.ts';
-import { getCardById } from '../tarot/repository.ts';
+import { cardName, getCardById } from '../tarot/repository.ts';
 import { forwardLabel, themes } from '../reading/themes.ts';
 import type { PlacedCard } from '../reading/tarot.ts';
 import type { Person, RelationshipKind } from '../reading/types.ts';
@@ -19,7 +19,7 @@ function profile(p: Person, fallback: string): PersonProfile {
   return {
     name: personName(p, fallback), mbti: mbti?.type ?? null, mbtiName: mbti?.name ?? null, tendencies: mbti?.tendencies ?? null,
     sign: birth && `ราศี${birth.sign.name} ธาตุ${elementNames[birth.sign.element]}`,
-    birthCard: card && { id: card.id, name: card.name, themes: card.associated_themes.map((t) => themes[t].label).join('และ') },
+    birthCard: card && { id: card.id, name: cardName(card), themes: card.associated_themes.map((t) => themes[t].label).join('และ') },
   };
 }
 
@@ -35,7 +35,7 @@ export function analyseRelationship(a: Person, b: Person, kind: RelationshipKind
   const people: [PersonProfile, PersonProfile] = [profile(a, 'คุณ'), profile(b, 'อีกฝ่าย')];
   const axes = a.mbti && b.mbti ? compareMbti(a.mbti, b.mbti, people[0].name, people[1].name) : null;
   const [ei, sn, tf, jp] = axes ?? [];
-  const card = (i: number, text: (name: string, theme: string) => string) => (placed?.[i] ? [text(placed[i]!.card.name, i === 2 ? forwardLabel(placed[i]!.theme) : themes[placed[i]!.theme].label)] : []);
+  const card = (i: number, text: (name: string, theme: string) => string) => (placed?.[i] ? [text(cardName(placed[i]!.card), i === 2 ? forwardLabel(placed[i]!.theme) : themes[placed[i]!.theme].label)] : []);
 
   const signs = [a, b].map((p) => (p.birth && !validateBirth(p.birth) ? birthContext(p.birth).sign : null));
   const elementNote = signs[0] && signs[1]

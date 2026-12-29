@@ -1,4 +1,4 @@
-import { cryptoRandomInt, fiveCardSpread, getAllCards, getCardById, relationshipSpread, shuffleDeck, topics, type DrawnCard } from '@duangjai/core';
+import { cardName, cryptoRandomInt, fiveCardSpread, getAllCards, getCardById, relationshipSpread, shuffleDeck, topics, type DrawnCard } from '@duangjai/core';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useRef, useState } from 'react';
 import { BookOpen, Hand, Shuffle } from 'lucide-react';
@@ -123,7 +123,7 @@ export function TablePage() {
       <AnimatePresence>
         {caption && phase !== 'done' && (
           <motion.div key={caption.slot} className="reading__caption" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-            <strong>{getCardById(caption.card.cardId).name}{caption.card.orientation === 'reversed' && ' (กลับหัว)'}</strong>
+            <strong>{cardName(getCardById(caption.card.cardId))}{caption.card.orientation === 'reversed' && ' กลับหัว'}</strong>
             <span>{labels[caption.slot]}</span>
           </motion.div>
         )}

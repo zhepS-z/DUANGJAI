@@ -1,5 +1,5 @@
 import { compareMbti, type AxisId } from '../mbti/compare.ts';
-import { getCardById } from '../tarot/repository.ts';
+import { cardName, getCardById } from '../tarot/repository.ts';
 import type { DrawnCard } from '../tarot/draw.ts';
 import { themes } from '../reading/themes.ts';
 import type { Person } from '../reading/types.ts';
@@ -67,6 +67,6 @@ export function exploreScenario(id: ScenarioId, a: Person, b: Person, drawn: Dra
     positives: [...s.positives, ...(variant ? [variant.positive] : [])],
     challenges: [...s.challenges, ...(variant ? [variant.challenge] : [])],
     communication: [...s.advice, ...(axis ? [axis.communication] : [])],
-    reflection: { cardId: card.id, orientation: drawn.orientation, text: `${card.name}${drawn.orientation === 'reversed' ? ' กลับหัว' : ''} ชวนมองเส้นทางนี้ผ่าน${theme.label} ${card[drawn.orientation].love}`, question: theme.question },
+    reflection: { cardId: card.id, orientation: drawn.orientation, text: `${cardName(card)}${drawn.orientation === 'reversed' ? ' กลับหัว' : ''} ชวนมองเส้นทางนี้ผ่าน${theme.label} ${card[drawn.orientation].love}`, question: theme.question },
   };
 }

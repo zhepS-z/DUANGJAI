@@ -1,6 +1,6 @@
 import { elementNames, relateElements } from '../birth/birth.ts';
 import type { DrawnCard } from '../tarot/draw.ts';
-import { getCardById, getCardMeaning } from '../tarot/repository.ts';
+import { cardName, getCardById, getCardMeaning } from '../tarot/repository.ts';
 import type { PositionRole, Spread, SpreadPosition } from '../tarot/spreads.ts';
 import type { Element, TarotCard, ThemeId, Topic } from '../tarot/types.ts';
 import { contrasts, forwardLabel, themes } from './themes.ts';
@@ -19,18 +19,18 @@ export function placeCards(drawn: DrawnCard[], spread: Spread, topic: Topic): Pl
 }
 
 const frames: Record<PositionRole, [string, string, string]> = {
-  origin: ['เรื่องนี้มีรากอยู่ที่{t} {m}', 'ก่อนจะมาถึงตรงนี้ {t}เคยเป็นเรื่องใหญ่ {m}', 'สิ่งที่ยังส่งผลจากอดีตคือ{t} {m}'],
-  present: ['ตอนนี้{t}อยู่กลางโต๊ะ {m}', 'ช่วงนี้ชีวิตหมุนรอบ{t} {m}', 'สิ่งที่กำลังเกิดขึ้นพูดเรื่อง{t} {m}'],
-  hidden: ['ใต้ผิวน้ำมีเรื่อง{t}ที่ยังไม่ได้พูดถึง {m}', 'สิ่งที่อาจมองข้ามไปคือ{t} {m}', 'มีแรงเงียบ ๆ จาก{t} {m}'],
-  challenge: ['ด่านที่ต้องผ่านคือ{t} {m}', 'ส่วนที่ยากของเรื่องนี้อยู่ที่{t} {m}', 'ไพ่วาง{t}ไว้เป็นโจทย์ {m}'],
-  guidance: ['ทิศที่เปิดอยู่ชี้ไปทาง{t} {m}', 'ถ้าเดินต่อด้วยความรู้ตัว {t}จะเป็นเข็มทิศที่ดี {m}', 'คำแนะนำของไพ่อยู่ที่{t} {m}'],
-  personA: ['คุณอาจพา{t}เข้ามาในความสัมพันธ์นี้ {m}', 'ฝั่งของคุณมีเรื่อง{t}เด่นขึ้นมา {m}', 'มุมที่คุณมองอยู่เกี่ยวกับ{t} {m}'],
-  personB: ['มุมที่เป็นไปได้ของอีกฝ่ายคือ{t} {m}', 'ถ้าลองนั่งเก้าอี้ของอีกฝ่าย อาจเห็นเรื่อง{t} {m}', 'ไพ่เสนอให้ลองมองอีกฝ่ายผ่าน{t} {m}'],
-  bond: ['สิ่งที่ผูกสองคนไว้คือ{t} {m}', 'ตรงกลางระหว่างกันมี{t} {m}', 'สายใยของคู่นี้ทอด้วย{t} {m}'],
+  origin: ['เรื่องนี้มีที่มาจาก{t} {m}', 'ก่อนจะมาถึงตรงนี้ {t}เคยเป็นเรื่องใหญ่ {m}', 'เรื่องจากอดีตที่ยังส่งผลอยู่คือ{t} {m}'],
+  present: ['ตอนนี้เรื่องที่อยู่ตรงหน้าคือ{t} {m}', 'ช่วงนี้หลายอย่างวนอยู่กับ{t} {m}', 'สิ่งที่กำลังเกิดขึ้นเกี่ยวกับ{t} {m}'],
+  hidden: ['ลึก ๆ แล้วมีเรื่อง{t}ที่ยังไม่ได้พูดถึง {m}', 'สิ่งที่อาจมองข้ามไปคือ{t} {m}', 'เบื้องหลังเรื่องนี้มี{t}ซ่อนอยู่ {m}'],
+  challenge: ['ด่านที่ต้องผ่านคือ{t} {m}', 'ส่วนที่ยากของเรื่องนี้อยู่ที่{t} {m}', 'โจทย์ของช่วงนี้คือ{t} {m}'],
+  guidance: ['ทางที่เปิดอยู่พาไปหา{t} {m}', 'ถ้าจะเดินต่อ ลองใช้{t}เป็นเข็มทิศ {m}', 'ไพ่แนะนำให้ใส่ใจเรื่อง{t} {m}'],
+  personA: ['คุณอาจพา{t}เข้ามาในความสัมพันธ์นี้ {m}', 'ฝั่งของคุณมีเรื่อง{t}เด่นขึ้นมา {m}', 'มุมที่คุณมองอยู่คือเรื่อง{t} {m}'],
+  personB: ['มุมที่เป็นไปได้ของอีกฝ่ายคือ{t} {m}', 'ถ้าลองมองจากฝั่งของอีกฝ่าย อาจเห็นเรื่อง{t} {m}', 'ไพ่ชวนให้ลองมองอีกฝ่ายผ่านเรื่อง{t} {m}'],
+  bond: ['สิ่งที่ผูกสองคนไว้คือ{t} {m}', 'ตรงกลางระหว่างกันมี{t} {m}', 'สายใยของคู่นี้คือ{t} {m}'],
 };
 const pointsForward = (role: PositionRole) => role === 'guidance' || role === 'bond';
 const labelOf = (p: PlacedCard) => (pointsForward(p.position.role) ? forwardLabel(p.theme) : themes[p.theme].label);
-const directionFrame = 'ทั้งนี้ในระยะยาว ';
+const directionFrame = 'ถ้ามองไกลกว่านั้น ';
 
 export function interpretCard(p: PlacedCard, topic: Topic): string {
   const frame = frames[p.position.role][(p.card.rank + p.card.symbolism[0]!.length) % 3]!;
@@ -40,12 +40,12 @@ export function interpretCard(p: PlacedCard, topic: Topic): string {
 }
 
 const suitStory: Record<Element, string> = {
-  fire: 'ไพ่ธาตุไฟมีมากที่สุด เรื่องนี้จึงขับด้วยแรงอยากและการลงมือมากกว่าการรอ',
-  water: 'ไพ่ธาตุน้ำมีมากที่สุด เรื่องนี้จึงเดินด้วยความรู้สึกและความสัมพันธ์เป็นหลัก',
-  air: 'ไพ่ธาตุลมมีมากที่สุด เรื่องนี้จึงเกิดขึ้นในความคิดและคำพูดเป็นส่วนใหญ่',
-  earth: 'ไพ่ธาตุดินมีมากที่สุด เรื่องนี้จึงต้องการสิ่งที่จับต้องได้ เวลา และความสม่ำเสมอ',
+  fire: 'ไพ่ธาตุไฟมีมากที่สุด เรื่องนี้เลยเดินหน้าด้วยความอยากและการลงมือทำมากกว่ารอ',
+  water: 'ไพ่ธาตุน้ำมีมากที่สุด เรื่องนี้เลยมีความรู้สึกและความสัมพันธ์เป็นตัวนำ',
+  air: 'ไพ่ธาตุลมมีมากที่สุด เรื่องนี้เลยอยู่ในความคิดและคำพูดเป็นส่วนใหญ่',
+  earth: 'ไพ่ธาตุดินมีมากที่สุด เรื่องนี้เลยต้องอาศัยสิ่งที่จับต้องได้ เวลา และความสม่ำเสมอ',
 };
-const nameOf = (p: PlacedCard) => `${p.card.name}${p.drawn.orientation === 'reversed' ? ' กลับหัว' : ''}`;
+const nameOf = (p: PlacedCard) => `${cardName(p.card)}${p.drawn.orientation === 'reversed' ? ' กลับหัว' : ''}`;
 const label = labelOf;
 
 export interface SpreadPattern { dominant: Element | null; majors: number | null; reversed: number; repeated: { theme: ThemeId; cards: PlacedCard[] } | null; contrast: string | null; shift: number }
@@ -69,27 +69,27 @@ export function analyseSpread(placed: PlacedCard[]): SpreadPattern {
 
 function opening({ majors, reversed, dominant }: SpreadPattern): string {
   const parts: string[] = [];
-  if (majors === null) parts.push('คุณเปิดจากไพ่ชุดใหญ่ล้วน คำอ่านนี้จึงพูดถึงบทเรียนและจุดเปลี่ยน มากกว่าเรื่องเล็กน้อยรายวัน');
-  else if (majors >= 3) parts.push(`มีไพ่ชุดใหญ่ถึง ${majors} ใบ ตามธรรมเนียมจะอ่านว่าเป็นช่วงที่บทเรียนใหญ่กว่าเรื่องประจำวัน`);
-  else if (majors === 0) parts.push('ไพ่ทั้งห้าเป็นชุดเล็ก เรื่องนี้จึงอยู่ในชีวิตประจำวันและขยับได้ด้วยการกระทำเล็ก ๆ');
+  if (majors === null) parts.push('คุณเปิดจากไพ่ชุดใหญ่ล้วน คำอ่านนี้เลยพูดถึงบทเรียนและจุดเปลี่ยน มากกว่าเรื่องเล็ก ๆ ในแต่ละวัน');
+  else if (majors >= 3) parts.push(`มีไพ่ชุดใหญ่ถึง ${majors} ใบ ตามธรรมเนียมจะอ่านว่า ช่วงนี้มีบทเรียนที่ใหญ่กว่าเรื่องประจำวัน`);
+  else if (majors === 0) parts.push('ไพ่ทั้งห้าเป็นชุดเล็ก เรื่องนี้เลยอยู่ในชีวิตประจำวัน และขยับได้ด้วยการลงมือทำทีละนิด');
   if (dominant) parts.push(suitStory[dominant]);
-  if (reversed >= 4) parts.push('ไพ่ส่วนใหญ่กลับหัว พลังจึงหันเข้าข้างในและอาจยังไม่พร้อมแสดงออก');
-  else if (reversed === 0) parts.push('ไม่มีไพ่กลับหัวเลย เรื่องราวจึงเปิดเผยและไหลไปทางเดียวกัน');
-  if (!parts.length) parts.push('ไพ่ชุดนี้ผสมหลายธาตุและหลายจังหวะ ไม่มีด้านไหนของชีวิตที่พูดเสียงดังอยู่ฝ่ายเดียว');
+  if (reversed >= 4) parts.push('ไพ่ส่วนใหญ่กลับหัว หลายอย่างเลยยังอยู่ข้างใน และอาจยังไม่พร้อมแสดงออกมา');
+  else if (reversed === 0) parts.push('ไม่มีไพ่กลับหัวเลย เรื่องราวเลยค่อนข้างเปิดเผยและไปในทางเดียวกัน');
+  if (!parts.length) parts.push('ไพ่ชุดนี้มีหลายธาตุและหลายจังหวะปนกัน ไม่มีด้านไหนของชีวิตเด่นอยู่ด้านเดียว');
   return parts.join(' ');
 }
 
 const bridge = (from: PlacedCard, to: PlacedCard) => {
   const d = to.tone - from.tone;
-  if (d >= 2) return 'น้ำหนักเบาลงชัดเจนเมื่อเทียบกับที่ผ่านมา';
-  if (d <= -2) return 'น้ำหนักเพิ่มขึ้นจากเดิม จึงไม่แปลกถ้าช่วงนี้รู้สึกเหนื่อยกว่าที่เคย';
-  if (to.tone < 0) return from.tone < 0 ? 'บรรยากาศยังหนักต่อเนื่อง การดูแลแรงของตัวเองจึงสำคัญ' : 'มีน้ำหนักเพิ่มเข้ามาเล็กน้อย ยังอยู่ในระยะที่ดูแลได้';
-  return 'จังหวะค่อนข้างต่อเนื่องกัน';
+  if (d >= 2) return 'เทียบกับที่ผ่านมาแล้ว เรื่องเบาลงชัดเจน';
+  if (d <= -2) return 'เรื่องหนักขึ้นกว่าเดิม ถ้าช่วงนี้รู้สึกเหนื่อยกว่าที่เคยก็ไม่แปลก';
+  if (to.tone < 0) return from.tone < 0 ? 'บรรยากาศยังหนักต่อเนื่อง อย่าลืมถนอมแรงของตัวเอง' : 'เรื่องหนักขึ้นเล็กน้อย แต่ยังดูแลได้';
+  return 'จังหวะของสองช่วงนี้ค่อนข้างต่อเนื่องกัน';
 };
 
 const relationText = {
-  same: 'ทั้งสองใบเป็นธาตุเดียวกัน จึงขยายกันและกัน', support: 'ธาตุของสองใบส่งเสริมกัน เข้าใจใบหนึ่งแล้วอีกใบจะง่ายขึ้น',
-  tension: 'ธาตุของสองใบขัดกัน ความอึดอัดส่วนหนึ่งจึงมาจากความต้องการสองอย่างที่ไปด้วยกันยาก', neutral: 'สองใบนี้มาจากคนละด้านของชีวิต แต่แตะเรื่องเดียวกัน',
+  same: 'ทั้งสองใบเป็นธาตุเดียวกัน เลยยิ่งเสริมให้เด่นขึ้น', support: 'ธาตุของสองใบส่งเสริมกัน พอเข้าใจใบหนึ่ง อีกใบก็ง่ายขึ้น',
+  tension: 'ธาตุของสองใบขัดกัน ที่อึดอัดส่วนหนึ่งอาจเพราะต้องการสองอย่างที่ไปด้วยกันยาก', neutral: 'สองใบนี้มาจากคนละด้านของชีวิต แต่เกี่ยวโยงกันในเรื่องนี้',
 };
 
 /** Reads the cards as one story: how the past led here, what sits underneath, and where it opens. */
@@ -99,14 +99,14 @@ export function narrate(placed: PlacedCard[], pattern: SpreadPattern, relationsh
   if (relationship) {
     const link = relateElements(one.card.element, two.card.element);
     out.push(`ฝั่งของคุณคือ ${nameOf(one)} ที่พูดเรื่อง${label(one)} ส่วนมุมที่เป็นไปได้ของอีกฝ่ายคือ ${nameOf(two)} ที่พูดเรื่อง${label(two)} ${relationText[link]}`);
-    out.push(`${nameOf(three)} ตรงกลางบอกว่าสิ่งที่ยังเชื่อมกันอยู่คือ${label(three)} และ ${nameOf(four)} เตือนว่า${label(four)}เป็นจุดที่ต้องดูแล ถ้าใช้สิ่งแรกเป็นฐาน การคุยเรื่องหลังจะไม่น่ากลัวเท่าเดิม`);
+    out.push(`${nameOf(three)} ตรงกลางบอกว่าสิ่งที่ยังเชื่อมกันอยู่คือ${label(three)} ส่วน ${nameOf(four)} เตือนว่า${label(four)}เป็นจุดที่ต้องดูแล ถ้าเริ่มจากสิ่งที่เชื่อมกันอยู่ก่อน ก็จะคุยเรื่องยากได้ง่ายขึ้น`);
   } else {
-    out.push(`เรื่องเริ่มจาก ${nameOf(one)} ซึ่งพูดถึง${label(one)} แล้วพามาสู่ ${nameOf(two)} ในปัจจุบันที่เป็นเรื่องของ${label(two)} ${bridge(one, two)}`);
-    out.push(`สิ่งที่ซ่อนอยู่คือ ${nameOf(three)} หรือ${label(three)} และมันเกี่ยวกับ ${nameOf(four)} ที่เป็นอุปสรรคโดยตรง ${relationText[relateElements(three.card.element, four.card.element)]} ถ้าเรื่อง${label(four)}ยังไม่ขยับ ลองย้อนกลับไปดูเรื่อง${label(three)}ก่อน`);
+    out.push(`เรื่องเริ่มจาก ${nameOf(one)} ที่พูดถึง${label(one)} พอมาถึงตอนนี้ก็เป็น ${nameOf(two)} ที่พูดถึง${label(two)} ${bridge(one, two)}`);
+    out.push(`ลึกลงไปมี ${nameOf(three)} ที่พูดถึง${label(three)} ส่วนด่านที่ต้องผ่านคือ ${nameOf(four)} ที่พูดถึง${label(four)} ${relationText[relateElements(three.card.element, four.card.element)]} ถ้าเรื่อง${label(four)}ยังไม่ขยับ ลองย้อนกลับไปดูเรื่อง${label(three)}ก่อน`);
   }
   if (pattern.contrast) out.push(pattern.contrast);
-  else if (pattern.repeated) out.push(`เรื่อง${themes[pattern.repeated.theme].label}ปรากฏซ้ำใน ${pattern.repeated.cards.map(nameOf).join(' และ ')} การซ้ำแบบนี้ชวนให้หยุดดูเรื่องนี้นานกว่าเรื่องอื่น`);
-  const ending = pattern.shift >= 2 ? 'เมื่อเทียบกับจุดเริ่ม เรื่องมีแนวโน้มคลี่คลายขึ้น' : pattern.shift <= -2 ? 'ปลายทางขอความระมัดระวังมากกว่าจุดเริ่ม ซึ่งเป็นข้อมูลให้เตรียมตัว ไม่ใช่คำตัดสิน' : 'ปลายทางไม่ได้เปลี่ยนฉับพลัน แต่ขึ้นกับสิ่งเล็ก ๆ ที่เลือกทำต่อจากนี้';
+  else if (pattern.repeated) out.push(`เรื่อง${themes[pattern.repeated.theme].label}โผล่มาซ้ำใน ${pattern.repeated.cards.map(nameOf).join(' และ ')} พอเจอซ้ำแบบนี้ ก็น่าหยุดคิดเรื่องนี้ให้นานกว่าเรื่องอื่น`);
+  const ending = pattern.shift >= 2 ? 'เทียบกับตอนเริ่มแล้ว เรื่องมีแนวโน้มคลี่คลายขึ้น' : pattern.shift <= -2 ? 'ปลายทางต้องระวังมากกว่าตอนเริ่ม แต่ไพ่บอกไว้ให้เตรียมตัว ไม่ใช่คำตัดสิน' : 'ปลายทางไม่ได้เปลี่ยนแบบฉับพลัน แต่อยู่ที่เรื่องเล็ก ๆ ที่คุณเลือกทำต่อจากนี้';
   out.push(`${nameOf(five)} ปิดท้ายด้วยเรื่อง${label(five)} ${ending}`);
   return out;
 }
@@ -114,7 +114,7 @@ export function narrate(placed: PlacedCard[], pattern: SpreadPattern, relationsh
 export const summarise = (placed: PlacedCard[], relationship: boolean) => {
   const [a, b, c, d, e] = placed.map(label) as [string, string, string, string, string];
   return relationship
-    ? `${a}ของคุณกับ${b}ที่อาจเป็นมุมของอีกฝ่าย มี${c}เป็นสะพาน และมี${e}เป็นทิศให้เดินต่อ`
-    : `จาก${a}มาถึง${b} โดยมี${d}เป็นด่านสำคัญ และ${e}เป็นทิศที่เปิดอยู่`;
+    ? `${a}ของคุณกับ${b}ที่อาจเป็นมุมของอีกฝ่าย โดยมี${c}เป็นสะพาน และทางที่เดินต่อได้คือ${e}`
+    : `จาก${a}มาถึง${b} ด่านสำคัญคือ${d} และทางที่เปิดอยู่คือ${e}`;
 };
 export { nameOf, elementNames };

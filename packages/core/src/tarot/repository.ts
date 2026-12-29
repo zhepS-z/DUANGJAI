@@ -21,6 +21,8 @@ export function getCardById(id: string): TarotCard {
   if (!card) throw new Error(`Unknown tarot card: ${id}`);
   return card;
 }
+/** English first, because that is what is printed on the card, then the Thai meaning, which never breaks across lines at "5 ถ้วย". */
+export const cardName = (card: Pick<TarotCard, 'name' | 'name_th'>) => `${card.name} (${card.name_th.replace(' ', '\u00a0')})`;
 export const getCardBySlug = (slug: string) => bySlug.get(slug);
 export const getCardsBySuit = (suit: Suit) => cards.filter((c) => c.suit === suit);
 export const getMajorArcana = () => cards.filter((c) => c.arcana === 'major');

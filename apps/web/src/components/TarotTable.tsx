@@ -1,5 +1,5 @@
 import { asset } from '../services/hosting.ts';
-import { deckCards, getAllCards, CARD_BACK, type DeckId, type TarotCard } from '@duangjai/core';
+import { cardName, deckCards, getAllCards, CARD_BACK, type DeckId, type TarotCard } from '@duangjai/core';
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { sounds } from '../audio/SoundEngine.ts';
 import { TarotScene, type HoverInfo, type SceneEvents, type SceneMode } from '../three/TarotScene.ts';
@@ -70,7 +70,7 @@ export function TarotTable({ ref, mode, deck = 'full', slotLabels = noSlots, lab
     };
   }, [mode, deck, slotLabels]);
 
-  const text = hover && (hover.faceIndex === null ? `ใบที่ ${hover.order}` : `${cardByFace(hover.faceIndex).name}, ${cardByFace(hover.faceIndex).name_th}`);
+  const text = hover && (hover.faceIndex === null ? `ใบที่ ${hover.order}` : cardName(cardByFace(hover.faceIndex)));
   return (
     <div
       ref={host}

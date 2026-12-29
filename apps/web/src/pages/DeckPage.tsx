@@ -1,4 +1,4 @@
-import { getAllCards, type MeaningKey, type Orientation } from '@duangjai/core';
+import { cardName, getAllCards, type MeaningKey, type Orientation } from '@duangjai/core';
 import { X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useRef, useState } from 'react';
@@ -40,7 +40,7 @@ export function DeckPage() {
             <option value="">เลือกจากรายชื่อ</option>
             {groups.map(([name, match]) => (
               <optgroup key={name} label={name}>
-                {getAllCards().map((c, i) => match(c.suit) && <option key={c.id} value={i}>{c.name}</option>)}
+                {getAllCards().map((c, i) => match(c.suit) && <option key={c.id} value={i}>{cardName(c)}</option>)}
               </optgroup>
             ))}
           </select>
@@ -50,8 +50,8 @@ export function DeckPage() {
         {card && (
           <motion.aside key="panel" className="deck__panel" aria-label={card.name} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 40 }}>
             <span className="deck__close"><GlassIconButton icon={X} label="ปิด" onClick={close} /></span>
-            <h2>{card.name}</h2>
-            <p className="muted">{card.name_th}: {card.keywords.join(', ')}</p>
+            <h2>{card.name} <span className="name-th">({card.name_th})</span></h2>
+            <p className="muted">{card.keywords.join(', ')}</p>
             <div className="tabs" role="group" aria-label="ทิศทางไพ่">
               <button type="button" aria-pressed={side === 'upright'} onClick={() => setSide('upright')}>หัวตั้ง</button>
               <button type="button" aria-pressed={side === 'reversed'} onClick={() => setSide('reversed')}>กลับหัว</button>
