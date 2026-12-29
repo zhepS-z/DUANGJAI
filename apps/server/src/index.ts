@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import fastifyStatic from '@fastify/static';
+import { resolveFeatures } from '@duangjai/core';
 import { buildApp } from './app.ts';
 import { openDatabase } from './db.ts';
 
@@ -10,7 +11,7 @@ const production = process.env.NODE_ENV === 'production';
 
 const url = process.env.DATABASE_URL || undefined;
 const db = await openDatabase({ url, directory: process.env.PGLITE_DIR || `${root}.data/pglite` });
-const app = await buildApp({ db, secureCookies: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : production, logger: production, trustProxy: process.env.TRUST_PROXY === 'true', requestsPerMinute: Number(process.env.RATE_LIMIT || (production ? 120 : 2000)) });
+const app = await buildApp({ db, features: resolveFeatures(process.env.DUANGJAI_FEATURES), secureCookies: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : production, logger: production, trustProxy: process.env.TRUST_PROXY === 'true', requestsPerMinute: Number(process.env.RATE_LIMIT || (production ? 120 : 2000)) });
 
 const dist = `${root}apps/web/dist`;
 if (production && existsSync(dist)) {

@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { resolveFeatures } from '@duangjai/core';
 import { buildApp } from '../src/app.ts';
 import { openDatabase, type Database } from '../src/db.ts';
 
@@ -7,7 +8,7 @@ let db: Database;
 let app: FastifyInstance;
 beforeAll(async () => {
   db = await openDatabase({ url: process.env.TEST_DATABASE_URL, directory: 'memory://' });
-  app = await buildApp({ db, requestsPerMinute: 10_000 });
+  app = await buildApp({ db, features: resolveFeatures('all'), requestsPerMinute: 10_000 });
 }, 30_000);
 afterAll(async () => { await app.close(); await db.close(); });
 
@@ -133,4 +134,42 @@ it('the rate limit covers the API but not static files', async () => {
   for (let i = 0; i < 3; i++) expect(await hit('/api/health')).toBe(200);
   expect(await hit('/api/health')).toBe(429);
   await limited.close();
+});
+
+describe('public release', () => {
+  let release: FastifyInstance;
+  beforeAll(async () => { release = await buildApp({ db, requestsPerMinute: 10_000 }); });
+  afterAll(() => release.close());
+  const post = (url: string, payload: object, cookie = '') => release.inject({ method: 'POST', url, payload, headers: { cookie } });
+
+  it('refuses locked features', async () => {
+    const { mode: _, ...asReading } = love;
+    for (const [url, body] of [
+      ['/api/interpretations', asReading], ['/api/readings', love],
+      ['/api/relationships/analysis', { kind: 'partner', a: {}, b: {} }], ['/api/what-if', { scenario: 'friends', a: {}, b: {}, card: cards[0] }],
+    ] as const) {
+      const res = await post(url, body);
+      expect([url, res.statusCode, res.json().error]).toEqual([url, 403, 'feature-locked']);
+    }
+  });
+  it('reads the cards without MBTI', async () => {
+    const res = await post('/api/interpretations', { topic: 'career', cards, person: { mbti: 'INFJ', birth: { date: '1998-04-08' } } });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().birth).toBeTruthy();
+    expect(res.body).not.toMatch(/INFJ|mbti/i);
+  });
+  it('keeps readings saved earlier but shows only their open parts', async () => {
+    let cookie = '';
+    const save = async (payload: object) => { const r = await app.inject({ method: 'POST', url: '/api/readings', payload, headers: { cookie } }); if (r.cookies[0]) cookie = `${r.cookies[0].name}=${r.cookies[0].value}`; return r.json().id as string; };
+    const plain = await save({ mode: 'pick', topic: 'career', cards, person: { mbti: 'INFJ' } });
+    const pair = await save(love);
+    const token = (await app.inject({ method: 'POST', url: `/api/readings/${pair}/share`, headers: { cookie } })).json().token as string;
+    const get = (url: string) => release.inject({ method: 'GET', url, headers: { cookie } });
+    expect((await get(`/api/readings/${plain}`)).body).not.toContain('INFJ');
+    expect((await get(`/api/readings/${pair}`)).statusCode).toBe(403);
+    expect((await get(`/api/shared/${token}`)).statusCode).toBe(403);
+    expect((await post(`/api/readings/${pair}/share`, {}, cookie)).statusCode).toBe(403);
+    expect((await app.inject({ method: 'GET', url: `/api/readings/${pair}`, headers: { cookie } })).statusCode).toBe(200);
+    expect((await release.inject({ method: 'DELETE', url: `/api/readings/${pair}`, headers: { cookie } })).statusCode).toBe(204);
+  });
 });

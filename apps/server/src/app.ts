@@ -1,6 +1,6 @@
 import cookie from '@fastify/cookie';
 import rateLimit from '@fastify/rate-limit';
-import { analyseRelationship, composeReading, enhanceReading, exploreScenario, type InterpretationProvider, type ReadingInput } from '@duangjai/core';
+import { allowedInput, analyseRelationship, composeReading, enhanceReading, exploreScenario, releaseFeatures, withoutMbti, type FeatureId, type Features, type InterpretationProvider, type Reading, type ReadingInput } from '@duangjai/core';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { ZodError } from 'zod';
 import type { Database } from './db.ts';
@@ -8,12 +8,15 @@ import { readingStore } from './readings.ts';
 import { idParam, pageQuery, profileBody, readingBody, relationshipBody, saveBody, tokenParam, whatIfBody } from './schemas.ts';
 import { sessions } from './session.ts';
 
-export interface AppOptions { db: Database; secureCookies?: boolean; provider?: InterpretationProvider | null; logger?: boolean; trustProxy?: boolean; requestsPerMinute?: number }
+export interface AppOptions { db: Database; features?: Features; secureCookies?: boolean; provider?: InterpretationProvider | null; logger?: boolean; trustProxy?: boolean; requestsPerMinute?: number }
+
+/** A feature this release does not offer. */
+class Locked extends Error { statusCode = 403; }
 
 /** Zod leaves optional keys as undefined; the engine treats them as absent either way. */
 const asInput = (value: unknown) => value as ReadingInput;
 
-export async function buildApp({ db, secureCookies = false, provider = null, logger = false, trustProxy = false, requestsPerMinute = 120 }: AppOptions): Promise<FastifyInstance> {
+export async function buildApp({ db, features = releaseFeatures, secureCookies = false, provider = null, logger = false, trustProxy = false, requestsPerMinute = 120 }: AppOptions): Promise<FastifyInstance> {
   const app = Fastify({ logger, trustProxy, bodyLimit: 32 * 1024 });
   await app.register(cookie);
   await app.register(rateLimit, {
@@ -29,11 +32,24 @@ export async function buildApp({ db, secureCookies = false, provider = null, log
 
   app.setErrorHandler((error: Error & { statusCode?: number }, request, reply) => {
     if (error instanceof ZodError) return reply.code(400).send({ error: 'invalid-input', fields: error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })) });
+    if (error instanceof Locked) return reply.code(403).send({ error: 'feature-locked' });
     const status = error.statusCode ?? 500;
     if (status >= 500) request.log.error(error);
     return reply.code(status).send({ error: status === 429 ? 'too-many-requests' : status >= 500 ? 'server-error' : 'bad-request' });
   });
   const missing = { error: 'not-found' };
+  const need = (feature: FeatureId) => { if (!features[feature]) throw new Locked(); };
+  /** Turns a request into engine input, refusing or dropping what is locked. */
+  const allowed = (value: unknown) => {
+    const input = asInput(value);
+    if (input.relationship) need('relationship');
+    return allowedInput(input, features);
+  };
+  /** Readings saved while more was open stay stored, but only their open parts are shown. */
+  const visible = <T extends { reading: Reading }>(stored: T): T => {
+    if (stored.reading.spread === 'relationship') need('relationship');
+    return features.mbti ? stored : { ...stored, reading: withoutMbti(stored.reading) };
+  };
 
   app.get('/api/health', async () => { await db.query('SELECT 1'); return { ok: true }; });
 
@@ -58,12 +74,14 @@ export async function buildApp({ db, secureCookies = false, provider = null, log
     return reply.code(204).send();
   });
 
-  app.post('/api/interpretations', async (request) => enhanceReading(composeReading(asInput(readingBody.parse(request.body))), provider));
+  app.post('/api/interpretations', async (request) => enhanceReading(composeReading(allowed(readingBody.parse(request.body))), provider));
   app.post('/api/relationships/analysis', async (request) => {
+    need('relationship');
     const { kind, a, b } = relationshipBody.parse(request.body);
     return analyseRelationship(asInput({ person: a }).person!, asInput({ person: b }).person!, kind);
   });
   app.post('/api/what-if', async (request) => {
+    need('whatIf');
     const { scenario, a, b, card } = whatIfBody.parse(request.body);
     return exploreScenario(scenario, asInput({ person: a }).person!, asInput({ person: b }).person!, card);
   });
@@ -71,7 +89,7 @@ export async function buildApp({ db, secureCookies = false, provider = null, log
   /** The reading is rebuilt here, so a client cannot store arbitrary text. */
   app.post('/api/readings', async (request, reply) => {
     const { mode, ...body } = saveBody.parse(request.body);
-    const input = asInput(body);
+    const input = allowed(body);
     const reading = await enhanceReading(composeReading(input), provider);
     const userId = await session.ensure(request, reply);
     return reply.code(201).send({ id: await readings.save(userId, mode, input, reading) });
@@ -84,7 +102,8 @@ export async function buildApp({ db, secureCookies = false, provider = null, log
   app.get('/api/readings/:id', async (request, reply) => {
     const { id } = idParam.parse(request.params);
     const userId = await session.find(request);
-    return (userId && (await readings.get(userId, id))) || reply.code(404).send(missing);
+    const stored = userId && (await readings.get(userId, id));
+    return stored ? visible(stored) : reply.code(404).send(missing);
   });
   app.delete('/api/readings/:id', async (request, reply) => {
     const { id } = idParam.parse(request.params);
@@ -94,7 +113,9 @@ export async function buildApp({ db, secureCookies = false, provider = null, log
   app.post('/api/readings/:id/share', async (request, reply) => {
     const { id } = idParam.parse(request.params);
     const userId = await session.find(request);
-    const token = userId && (await readings.share(userId, id));
+    const stored = userId && (await readings.get(userId, id));
+    if (stored) visible(stored);
+    const token = stored && (await readings.share(userId, id));
     return token ? { token } : reply.code(404).send(missing);
   });
   app.delete('/api/readings/:id/share', async (request, reply) => {
@@ -104,7 +125,8 @@ export async function buildApp({ db, secureCookies = false, provider = null, log
   });
   app.get('/api/shared/:token', async (request, reply) => {
     const { token } = tokenParam.parse(request.params);
-    return (await readings.shared(token)) ?? reply.code(404).send(missing);
+    const shared = await readings.shared(token);
+    return shared ? visible(shared) : reply.code(404).send(missing);
   });
   return app;
 }
