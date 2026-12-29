@@ -1,40 +1,50 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { Brain, History, Layers, Settings, Sparkles, Split, UserRound } from 'lucide-react';
+import { useEffect, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { asset } from '../services/hosting.ts';
+import { BubbleGroup } from './glass/BubbleGroup.tsx';
+import { GlassTooltip } from './glass/Glass.tsx';
 
-const links = [
-  ['/reading', 'เปิดไพ่'],
-  ['/mbti', 'MBTI กับไพ่'],
-  ['/what-if', 'ถ้าหาก'],
-  ['/deck', 'สำรับไพ่'],
-  ['/history', 'บันทึก'],
-  ['/profile', 'ข้อมูลของฉัน'],
-  ['/settings', 'ตั้งค่า'],
+const main = [
+  ['/reading', 'เปิดไพ่', Sparkles],
+  ['/deck', 'สำรับ', Layers],
+  ['/mbti', 'MBTI', Brain],
+  ['/what-if', 'ถ้าหาก', Split],
+  ['/history', 'บันทึก', History],
+] as const;
+const personal = [
+  ['/profile', 'ข้อมูลของฉัน', UserRound],
+  ['/settings', 'ตั้งค่า', Settings],
 ] as const;
 
+/** Glass navigation: a floating bar on top of wide screens, a tab bar at the bottom of small ones. */
+function GlassNavigation() {
+  return (
+    <header className="nav">
+      <Link className="brand" to="/" aria-label="DUANGJAI หน้าแรก">
+        <img src={asset('/favicon.svg')} alt="" width="32" height="32" />
+        <span>DUANGJAI</span>
+      </Link>
+      <nav className="dock glass" aria-label="เมนูหลัก">
+        <BubbleGroup className="dock__items">
+          {main.map(([to, label, Icon]) => <NavLink key={to} to={to} data-bubble=""><Icon aria-hidden="true" />{label}</NavLink>)}
+        </BubbleGroup>
+      </nav>
+      <nav className="glass glass--float" aria-label="ส่วนตัว">
+        {personal.map(([to, label, Icon]) => <NavLink key={to} to={to} className="icon-btn" aria-label={label}><Icon aria-hidden="true" /><GlassTooltip>{label}</GlassTooltip></NavLink>)}
+      </nav>
+    </header>
+  );
+}
+
 export function Layout({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   const immersive = pathname === '/reading/table' || pathname === '/deck';
-  useEffect(() => {
-    setOpen(false);
-    scrollTo({ top: 0, behavior: 'instant' });
-  }, [pathname]);
+  useEffect(() => { scrollTo({ top: 0, behavior: 'instant' }); }, [pathname]);
   return (
     <div className={immersive ? 'shell shell--immersive' : 'shell'}>
       <a className="skip" href="#main">ข้ามไปยังเนื้อหา</a>
-      <header className="nav">
-        <Link className="brand" to="/" aria-label="DUANGJAI หน้าแรก">
-          <img src={asset('/favicon.svg')} alt="" width="30" height="30" />
-          <span>DUANGJAI</span>
-        </Link>
-        <button className="nav__toggle" type="button" aria-expanded={open} aria-controls="nav-links" onClick={() => setOpen(!open)}>
-          {open ? 'ปิด' : 'เมนู'}
-        </button>
-        <nav id="nav-links" className={open ? 'nav__links is-open' : 'nav__links'} aria-label="เมนูหลัก">
-          {links.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
-        </nav>
-      </header>
+      {!immersive && <GlassNavigation />}
       <main id="main" tabIndex={-1}>{children}</main>
       {!immersive && (
         <footer className="footer">

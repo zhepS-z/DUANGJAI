@@ -12,7 +12,7 @@ const DeckPage = lazy(() => import('./pages/DeckPage.tsx').then((m) => ({ defaul
 
 const TablePage = lazy(() => import('./pages/TablePage.tsx').then((m) => ({ default: m.TablePage })));
 const ReadingPage = lazy(() => import('./pages/ReadingPage.tsx').then((m) => ({ default: m.ReadingPage })));
-const LovePage = lazy(() => import('./pages/LovePage.tsx').then((m) => ({ default: m.LovePage })));
+const LoveRedirect = lazy(() => import('./pages/ReadingPage.tsx').then((m) => ({ default: m.LoveRedirect })));
 const ResultPage = lazy(() => import('./pages/ResultPage.tsx').then((m) => ({ default: m.ResultPage })));
 const HistoryPage = lazy(() => import('./pages/HistoryPages.tsx').then((m) => ({ default: m.HistoryPage })));
 const SavedReadingPage = lazy(() => import('./pages/HistoryPages.tsx').then((m) => ({ default: m.SavedReadingPage })));
@@ -44,7 +44,7 @@ export function App() {
                 <Route path="/deck" element={<DeckPage />} />
                 <Route path="/reading/table" element={<TablePage />} />
                 <Route path="/reading" element={<ReadingPage />} />
-                <Route path="/reading/love" element={<LovePage />} />
+                <Route path="/reading/love" element={<LoveRedirect />} />
                 <Route path="/result" element={<ResultPage />} />
                 <Route path="/history" element={<HistoryPage />} />
                 <Route path="/history/:id" element={<SavedReadingPage />} />

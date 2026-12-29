@@ -1,5 +1,5 @@
 import { asset } from '../services/hosting.ts';
-import { getAllCards, CARD_BACK, type TarotCard } from '@duangjai/core';
+import { deckCards, getAllCards, CARD_BACK, type DeckId, type TarotCard } from '@duangjai/core';
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { sounds } from '../audio/SoundEngine.ts';
 import { TarotScene, type HoverInfo, type SceneEvents, type SceneMode } from '../three/TarotScene.ts';
@@ -11,6 +11,8 @@ export const cardByFace = (index: number): TarotCard => getAllCards()[index]!;
 interface Props {
   ref?: Ref<TarotScene | null>;
   mode: SceneMode;
+  /** Which deck lies on the table. */
+  deck?: DeckId;
   slotLabels?: readonly string[];
   label: string;
   onReady?: (scene: TarotScene) => void;
@@ -23,7 +25,7 @@ interface Props {
 const noSlots: readonly string[] = [];
 
 /** Mounts the scene once and forwards events. React state never recreates 3D objects. */
-export function TarotTable({ ref, mode, slotLabels = noSlots, label, ...callbacks }: Props) {
+export function TarotTable({ ref, mode, deck = 'full', slotLabels = noSlots, label, ...callbacks }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const [scene, setScene] = useState<TarotScene | null>(null);
   const [ready, setReady] = useState(false);
@@ -36,7 +38,7 @@ export function TarotTable({ ref, mode, slotLabels = noSlots, label, ...callback
     let instance: TarotScene;
     try {
       instance = new TarotScene(host.current!, {
-        faces, back: asset(CARD_BACK), mode, slotLabels,
+        faces: faces.slice(0, deckCards(deck).length), back: asset(CARD_BACK), mode, slotLabels,
         events: {
           ready: () => { setReady(true); latest.current.onReady?.(instance); },
           hover: setHover,
@@ -66,7 +68,7 @@ export function TarotTable({ ref, mode, slotLabels = noSlots, label, ...callback
       setScene(null);
       instance.dispose();
     };
-  }, [mode, slotLabels]);
+  }, [mode, deck, slotLabels]);
 
   const text = hover && (hover.faceIndex === null ? `ใบที่ ${hover.order}` : `${cardByFace(hover.faceIndex).name}, ${cardByFace(hover.faceIndex).name_th}`);
   return (

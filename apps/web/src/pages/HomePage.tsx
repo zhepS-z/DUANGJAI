@@ -1,3 +1,4 @@
+import { Brain, Layers, Sparkles, Split } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -9,12 +10,6 @@ const fan = [
   ['major-17', 'The Star'],
   ['major-10', 'Wheel of Fortune'],
   ['major-19', 'The Sun'],
-] as const;
-
-const modes = [
-  { to: '/reading?mode=pick', card: 'major-01', title: 'The Magician', name: 'เลือกไพ่เอง', text: 'สับไพ่ หมุนโต๊ะ แล้วหยิบ 5 ใบที่สะดุดใจจากทั้งสำรับ' },
-  { to: '/reading?mode=auto', card: 'major-10', title: 'Wheel of Fortune', name: 'ให้สำรับเลือก', text: 'เลือกเรื่องที่อยากถาม แล้วนั่งดูไพ่เปิดเองทีละใบ' },
-  { to: '/reading/love', card: 'major-06', title: 'The Lovers', name: 'ไพ่ความสัมพันธ์', text: 'อ่านเรื่องของคนสองคน จากไพ่ MBTI และวันเกิดของทั้งคู่' },
 ] as const;
 
 const lenses = {
@@ -33,8 +28,8 @@ export function HomePage() {
           <h1>เปิดไพ่<br />แล้วฟังใจตัวเอง</h1>
           <p className="lead">โต๊ะไพ่ทาโรต์สามมิติครบ 78 ใบ คำอ่านเชื่อมไพ่ทั้งห้าเป็นเรื่องเดียว และปรับตาม MBTI กับวันเกิดของคุณ</p>
           <div className="row">
-            <Link className="btn btn--gold" to="/reading">เริ่มเปิดไพ่</Link>
-            <Link className="btn" to="/deck">ดูทั้งสำรับ</Link>
+            <Link className="btn btn--primary" to="/reading"><Sparkles aria-hidden="true" />เริ่มเปิดไพ่</Link>
+            <Link className="btn" to="/deck"><Layers aria-hidden="true" />ดูทั้งสำรับ</Link>
           </div>
         </div>
         <div className="hero__fan">
@@ -53,21 +48,6 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="band">
-        <h2>สามวิธีเปิดไพ่</h2>
-        <div className="modes">
-          {modes.map((m) => (
-            <Link key={m.to} to={m.to} className="mode">
-              <CardImage src={`/cards/${m.card}.svg`} title={m.title} />
-              <span className="mode__text">
-                <strong>{m.name}</strong>
-                <span>{m.text}</span>
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
       <section className="band split">
         <CardImage className="split__card" src="/cards/major-09.svg" title="The Hermit" />
         <div>
@@ -79,7 +59,7 @@ export function HomePage() {
             ))}
           </div>
           <motion.blockquote key={type} className="quote" aria-live="polite" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }}>{lenses[type]}</motion.blockquote>
-          <Link className="link" to="/mbti">ดู MBTI ทั้ง 16 แบบ</Link>
+          <Link className="btn" to="/mbti"><Brain aria-hidden="true" />ดู MBTI ทั้ง 16 แบบ</Link>
         </div>
       </section>
 
@@ -92,7 +72,7 @@ export function HomePage() {
         <div className="paths__copy">
           <h2>ถ้าหากเส้นทางของเราต่างออกไป</h2>
           <p>ถ้าคุยกันตรงกว่านี้ ถ้าเป็นเพื่อนกันต่อ ถ้าลองอีกครั้ง สำรวจหกเส้นทางสมมติของคนสองคน ว่าอะไรอาจดีขึ้น และอะไรที่ยังต้องระวัง</p>
-          <Link className="btn" to="/what-if">ลองจินตนาการ</Link>
+          <Link className="btn" to="/what-if"><Split aria-hidden="true" />ลองจินตนาการ</Link>
         </div>
       </section>
     </>

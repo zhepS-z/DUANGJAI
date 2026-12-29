@@ -1,10 +1,11 @@
 import { cryptoRandomInt, fiveCardSpread, getAllCards, getCardById, relationshipSpread, shuffleDeck, topics, type DrawnCard } from '@duangjai/core';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { BookOpen, Hand, Shuffle } from 'lucide-react';
+import { Navigate, useNavigate } from 'react-router';
 import { sounds } from '../audio/SoundEngine.ts';
 import { FlatTable } from '../components/FlatTable.tsx';
-import { SoundControls } from '../components/SoundControls.tsx';
+import { SceneChrome } from '../components/SceneChrome.tsx';
 import { TarotTable } from '../components/TarotTable.tsx';
 import { useReading } from '../state/reading.ts';
 import type { TarotScene } from '../three/TarotScene.ts';
@@ -18,7 +19,8 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 type Phase = 'loading' | 'start' | 'shuffling' | 'choosing' | 'drawing' | 'done';
 
 export function TablePage() {
-  const { mode, topic, set } = useReading();
+  const { mode, topic, deck: chosenDeck, set } = useReading();
+  const deckId = chosenDeck ?? 'full';
   const navigate = useNavigate();
   const labels = mode === 'love' ? loveLabels : fiveLabels;
   const scene = useRef<TarotScene>(null);
@@ -73,7 +75,7 @@ export function TablePage() {
     setCaption(null);
     picked.current = [...none];
     revealed.current = revealed.current.map(() => false);
-    deckRef.current = shuffleDeck();
+    deckRef.current = shuffleDeck(undefined, deckId);
     setDeck(deckRef.current);
     if (flat) { sounds.play('shuffle'); await wait(900); }
     else {
@@ -93,23 +95,25 @@ export function TablePage() {
   const count = picked.current.filter((p) => p !== null).length;
   const message: Record<Phase, string> = {
     loading: '',
-    start: mode === 'love' ? 'นึกถึงคนสองคน แล้วสับไพ่' : topics.find((t) => t.id === topic)!.question,
+    start: mode === 'love' ? 'นึกถึงคนสองคน แล้วสับไพ่' : topics.find((t) => t.id === topic)?.question ?? '',
     shuffling: 'กำลังสับไพ่',
     choosing: next >= 0 ? `เลือกไพ่ใบที่ ${next + 1} สำหรับ ${labels[next]}` : 'กำลังเปิดไพ่',
     drawing: next >= 0 ? `สำรับกำลังเลือกไพ่สำหรับ ${labels[next]}` : 'กำลังเปิดไพ่',
     done: 'ไพ่เปิดครบห้าใบแล้ว',
   };
 
+  if (!mode || (mode !== 'love' && !topic)) return <Navigate to="/reading" replace />;
   return (
     <section className={flat ? 'reading reading--flat' : 'reading'}>
       <h1 className="visually-hidden">โต๊ะไพ่ทาโรต์</h1>
       {!flat && (
         <TarotTable
-          ref={scene} mode="draw" slotLabels={labels} label="โต๊ะไพ่สามมิติ ใช้ลูกศรซ้ายขวาเพื่อเลื่อนดูไพ่ กด Enter เพื่อเลือก"
+          ref={scene} mode="draw" deck={deckId} slotLabels={labels} label="โต๊ะไพ่สามมิติ ใช้ลูกศรซ้ายขวาเพื่อเลื่อนดูไพ่ กด Enter เพื่อเลือก"
           onReady={() => setPhase('start')} onPlaced={onPlaced} onRevealed={onRevealed}
           onFailed={() => { run.current++; picked.current = [...none]; setFlat(true); setPhase('start'); }}
         />
       )}
+      <SceneChrome back="/reading?step=setup" backLabel="กลับไปเลือกใหม่" {...(!flat && { onReset: () => void scene.current?.resetCamera(), onZoom: (f: number) => void scene.current?.zoom(f) })} />
       <div className="hud hud--top">
         <AnimatePresence mode="wait">
           <motion.p key={message[phase]} className="reading__message" role="status" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}>{message[phase]}</motion.p>
@@ -125,18 +129,10 @@ export function TablePage() {
         )}
       </AnimatePresence>
       <div className="hud hud--bottom">
-        {phase === 'start' && <button type="button" className="btn btn--gold" onClick={() => void shuffle()}>สับไพ่</button>}
-        {phase === 'choosing' && count < 5 && <button type="button" className="btn btn--small" onClick={() => void take(randomFree())}>หยิบให้หนึ่งใบ</button>}
-        {phase === 'done' && <button type="button" className="btn btn--gold" onClick={() => void navigate('/result')}>อ่านความหมาย</button>}
-        {phase === 'done' && <button type="button" className="btn btn--small" onClick={() => void shuffle()}>สับใหม่</button>}
-        {!flat && phase !== 'loading' && (
-          <>
-            <button type="button" className="btn btn--small" onClick={() => void scene.current?.resetCamera()}>รีเซ็ตมุมกล้อง</button>
-            <button type="button" className="btn btn--small btn--icon" aria-label="ซูมเข้า" onClick={() => void scene.current?.zoom(0.75)}>+</button>
-            <button type="button" className="btn btn--small btn--icon" aria-label="ซูมออก" onClick={() => void scene.current?.zoom(1.33)}>−</button>
-          </>
-        )}
-        <SoundControls />
+        {phase === 'start' && <button type="button" className="btn btn--primary" onClick={() => void shuffle()}><Shuffle aria-hidden="true" />สับไพ่</button>}
+        {phase === 'choosing' && count < 5 && <button type="button" className="btn btn--small" onClick={() => void take(randomFree())}><Hand aria-hidden="true" />หยิบให้หนึ่งใบ</button>}
+        {phase === 'done' && <button type="button" className="btn btn--primary" onClick={() => void navigate('/result')}><BookOpen aria-hidden="true" />อ่านความหมาย</button>}
+        {phase === 'done' && <button type="button" className="btn btn--small" onClick={() => void shuffle()}><Shuffle aria-hidden="true" />สับใหม่</button>}
       </div>
     </section>
   );

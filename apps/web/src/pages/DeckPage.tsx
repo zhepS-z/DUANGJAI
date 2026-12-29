@@ -1,8 +1,10 @@
 import { getAllCards, type MeaningKey, type Orientation } from '@duangjai/core';
+import { X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useRef, useState } from 'react';
 import { CardImage } from '../components/CardImage.tsx';
-import { SoundControls } from '../components/SoundControls.tsx';
+import { SceneChrome } from '../components/SceneChrome.tsx';
+import { GlassIconButton } from '../components/glass/Glass.tsx';
 import { cardByFace, TarotTable } from '../components/TarotTable.tsx';
 import type { TarotScene } from '../three/TarotScene.ts';
 
@@ -30,6 +32,7 @@ export function DeckPage() {
           {getAllCards().map((c, i) => <CardImage key={c.id} src={c.artwork.front} title={c.name} onClick={() => choose(i)} />)}
         </div>
       )}
+      <SceneChrome back="/" backLabel="กลับหน้าแรก" {...(!flat && { onReset: () => { close(); void scene.current?.resetCamera(); }, onZoom: (f: number) => void scene.current?.zoom(f) })} />
       <div className="hud hud--bottom">
         <label className="hud__select">
           <span className="visually-hidden">เลือกไพ่จากรายชื่อ</span>
@@ -42,13 +45,11 @@ export function DeckPage() {
             ))}
           </select>
         </label>
-        {!flat && <button type="button" className="btn btn--small" onClick={() => { close(); void scene.current?.resetCamera(); }}>รีเซ็ตมุมกล้อง</button>}
-        {!flat && <SoundControls />}
       </div>
       <AnimatePresence>
         {card && (
           <motion.aside key="panel" className="deck__panel" aria-label={card.name} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 40 }}>
-            <button type="button" className="btn btn--small deck__close" onClick={close}>ปิด</button>
+            <span className="deck__close"><GlassIconButton icon={X} label="ปิด" onClick={close} /></span>
             <h2>{card.name}</h2>
             <p className="muted">{card.name_th}: {card.keywords.join(', ')}</p>
             <div className="tabs" role="group" aria-label="ทิศทางไพ่">

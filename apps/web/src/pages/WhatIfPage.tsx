@@ -11,7 +11,8 @@ import { emptyPerson, relationshipTypes, useReading } from '../state/reading.ts'
 
 export function WhatIfPage() {
   const profile = useProfile((s) => s.profile);
-  const { other, relationshipType, set } = useReading();
+  const { other, set, choose, ...reading } = useReading();
+  const relationshipType = reading.relationshipType ?? 'crush';
   const [self, setSelf] = useState(profile ?? emptyPerson);
   const [analysis, setAnalysis] = useState<RelationshipAnalysis | null>(null);
   const [scenario, setScenario] = useState<ScenarioId | null>(null);
@@ -56,13 +57,13 @@ export function WhatIfPage() {
       <p className="lead">สำรวจความเป็นไปได้ของคนสองคน ทุกเส้นทางเป็นเรื่องสมมติเพื่อชวนคิด ไม่ได้บอกว่าอะไรจะเกิดขึ้นจริง และตัดสินแทนไม่ได้ว่าใครควรอยู่กับใคร</p>
       <form onSubmit={(e) => void submit(e)}>
         <div className="tabs" role="group" aria-label="อีกฝ่ายคือใคร">
-          {relationshipTypes.map(([id, label]) => <button key={id} type="button" aria-pressed={relationshipType === id} onClick={() => set({ relationshipType: id })}>{label}</button>)}
+          {relationshipTypes.map(([id, label]) => <button key={id} type="button" aria-pressed={relationshipType === id} onClick={() => choose({ relationshipType: id })}>{label}</button>)}
         </div>
         <div className="pair">
           <fieldset><legend>คุณ</legend><PersonFields value={self} onChange={setSelf} /></fieldset>
           <fieldset><legend>อีกฝ่าย</legend><PersonFields value={other} onChange={(v) => set({ other: v })} nameLabel="ชื่อหรือชื่อเล่น" /></fieldset>
         </div>
-        <button type="submit" className="btn btn--gold">ดูเรื่องของสองคน</button>
+        <button type="submit" className="btn btn--primary">ดูเรื่องของสองคน</button>
       </form>
       {error && <p className="notice notice--error" role="alert">{error}</p>}
       {analysis && (

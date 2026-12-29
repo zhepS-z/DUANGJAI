@@ -17,7 +17,7 @@ export function ProfilePage() {
     e.preventDefault();
     try {
       await save(draft);
-      if (params.get('next') === 'reading') return void navigate('/reading');
+      if (params.get('next') === 'reading') return void navigate('/reading?step=setup');
       setFailed(false);
       setMessage('บันทึกแล้ว คำอ่านครั้งต่อไปจะใช้ข้อมูลนี้');
     } catch (err) {
@@ -32,7 +32,7 @@ export function ProfilePage() {
       {status === 'offline' && <p className="notice notice--error">ติดต่อเซิร์ฟเวอร์ไม่ได้ ตอนนี้จึงยังบันทึกข้อมูลไม่ได้</p>}
       <PersonFields value={draft} onChange={setDraft} requireDate />
       <p className="muted">ถ้าไม่ทราบเวลาเกิด เว้นว่างไว้ได้ เราจะไม่เดาให้ ส่วน MBTI เป็นกรอบที่ประเมินด้วยตัวเอง ไม่ใช่ผลวินิจฉัย</p>
-      <button type="submit" className="btn btn--gold">บันทึกข้อมูล</button>
+      <button type="submit" className="btn btn--primary">บันทึกข้อมูล</button>
       <p className={failed ? 'notice notice--error' : ''} role="status">{message}</p>
     </form>
   );

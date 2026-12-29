@@ -5,6 +5,7 @@ import '@fontsource/anuphan/400.css';
 import '@fontsource/anuphan/500.css';
 import '@fontsource/anuphan/600.css';
 import './styles/base.css';
+import './styles/glass.css';
 import './styles/components.css';
 import './styles/pages.css';
 import './styles/table.css';

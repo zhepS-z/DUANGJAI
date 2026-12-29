@@ -9,7 +9,7 @@ interface Settings {
 
 /** Device preferences. Stored locally only. */
 export const useSettings = create<Settings>()(
-  persist((set) => ({ volume: 0.6, muted: false, ambience: true, useMbti: true, useBirth: true, set }), {
+  persist((set) => ({ volume: 0.6, muted: false, ambience: false, useMbti: true, useBirth: true, set }), {
     name: 'duangjai-settings',
     partialize: ({ set: _, ...rest }) => rest,
   }),

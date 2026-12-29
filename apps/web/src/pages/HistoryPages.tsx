@@ -1,4 +1,5 @@
 import { getCardById, topics } from '@duangjai/core';
+import { Link2Off, Share2, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -23,7 +24,7 @@ export function HistoryPage() {
   useEffect(() => { listReadings().then((r) => { setItems(r.items); setNext(r.next); }, (e) => setError(errorText(e))); }, []);
   if (error) return <Failed error={error} />;
   if (!items) return <Loading label="กำลังเปิดบันทึก" />;
-  if (!items.length) return <section className="page page--narrow center"><h1>ยังไม่มีคำอ่านที่บันทึกไว้</h1><p className="lead">หลังเปิดไพ่เสร็จ กดบันทึกคำอ่านเพื่อกลับมาอ่านที่นี่</p><Link className="btn btn--gold" to="/reading">เริ่มเปิดไพ่</Link></section>;
+  if (!items.length) return <section className="page page--narrow center"><h1>ยังไม่มีคำอ่านที่บันทึกไว้</h1><p className="lead">หลังเปิดไพ่เสร็จ กดบันทึกคำอ่านเพื่อกลับมาอ่านที่นี่</p><Link className="btn btn--primary" to="/reading">เริ่มเปิดไพ่</Link></section>;
   return (
     <section className="page">
       <h1>บันทึกคำอ่าน</h1>
@@ -62,15 +63,15 @@ export function SavedReadingPage() {
         reading={stored.reading}
         actions={
           <div className="result__actions">
-            <button type="button" className="btn" onClick={() => attempt(shareReading(stored.id).then((r) => { setStored({ ...stored, shareToken: 'on' }); return r === 'copied' ? 'คัดลอกลิงก์แล้ว' : ''; }))}>แชร์ลิงก์</button>
-            {stored.shareToken && !BROWSER_ONLY && <button type="button" className="btn" onClick={() => attempt(stopSharing(stored.id).then(() => { setStored({ ...stored, shareToken: null }); return 'ปิดลิงก์แล้ว คนที่มีลิงก์เดิมจะเปิดไม่ได้'; }))}>เลิกแชร์</button>}
+            <button type="button" className="btn" onClick={() => attempt(shareReading(stored.id).then((r) => { setStored({ ...stored, shareToken: 'on' }); return r === 'copied' ? 'คัดลอกลิงก์แล้ว' : ''; }))}><Share2 aria-hidden="true" />แชร์ลิงก์</button>
+            {stored.shareToken && !BROWSER_ONLY && <button type="button" className="btn" onClick={() => attempt(stopSharing(stored.id).then(() => { setStored({ ...stored, shareToken: null }); return 'ปิดลิงก์แล้ว คนที่มีลิงก์เดิมจะเปิดไม่ได้'; }))}><Link2Off aria-hidden="true" />เลิกแชร์</button>}
             <AnimatePresence mode="wait">
               {confirming ? (
                 <motion.span key="yes" className="row" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                   <button type="button" className="btn btn--danger" onClick={() => void deleteReading(stored.id).then(() => navigate('/history'), (e) => setMessage(errorText(e)))}>ยืนยันลบ</button>
                   <button type="button" className="btn" onClick={() => setConfirming(false)}>ไม่ลบ</button>
                 </motion.span>
-              ) : <button key="ask" type="button" className="btn btn--danger" onClick={() => setConfirming(true)}>ลบคำอ่านนี้</button>}
+              ) : <button key="ask" type="button" className="btn btn--danger" onClick={() => setConfirming(true)}><Trash2 aria-hidden="true" />ลบคำอ่านนี้</button>}
             </AnimatePresence>
             <p role="status">{message || `บันทึกเมื่อ ${dateText(stored.createdAt)}`}</p>
           </div>
@@ -87,5 +88,5 @@ export function SharedPage() {
   useEffect(() => { getShared(token!).then((r) => setReading(r.reading), (e) => setError(errorText(e))); }, [token]);
   if (error) return <Failed error={error} />;
   if (!reading) return <Loading label="กำลังเปิดคำอ่าน" />;
-  return <div className="page"><ReadingView reading={reading} actions={<div className="result__actions"><Link className="btn btn--gold" to="/reading">เปิดไพ่ของคุณเอง</Link></div>} /></div>;
+  return <div className="page"><ReadingView reading={reading} actions={<div className="result__actions"><Link className="btn btn--primary" to="/reading">เปิดไพ่ของคุณเอง</Link></div>} /></div>;
 }
